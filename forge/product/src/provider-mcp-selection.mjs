@@ -4,7 +4,7 @@ export const PROVIDER_MCP_APPS=Object.freeze({
   'ordax-mcp':Object.freeze({
     key:'ordax-mcp',
     providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6',
-    mentionName:'ordax-mcp',displayName:'forge mcp',promptLinkLabel:'$forge-mcp',
+    mentionName:'ordax-mcp',displayName:'ordax mcp',promptLinkLabel:'$ordax-mcp',
     mentionSearchQuery:'@Ordax mcp'
   })
 });
@@ -61,7 +61,7 @@ export function requiresMcpForProjectPrompt(prompt,{projectContinuation=false}={
 export function inspectProviderMcpComposerSelection(composer,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
     providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6',
-    mentionName:'ordax-mcp',displayName:'forge mcp',promptLinkLabel:'$forge-mcp'
+    mentionName:'ordax-mcp',displayName:'ordax mcp',promptLinkLabel:'$ordax-mcp'
   };
   if(!composer)return {composerPresent:false};
   if(typeof composer.querySelectorAll!=='function')return {composerPresent:true};
@@ -87,7 +87,7 @@ export function inspectProviderMcpComposerSelection(composer,spec=null) {
 export function isStandaloneMcpSelection(draft,selection,spec=null) {
   if(selection?.state!=='selection_visible'||selection?.selectionObserved!==true)return false;
   const expected=spec&&typeof spec==='object'?spec:{
-    mentionName:'ordax-mcp',displayName:'forge mcp'
+    mentionName:'ordax-mcp',displayName:'ordax mcp'
   };
   const text=String(draft||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
   const withoutAt=text.startsWith('@')?text.slice(1):text;
@@ -126,7 +126,7 @@ export function activateProviderMcpAddContextTrigger(doc,composer) {
 
 // Match exactly one requested installed app in the OPEN provider menu by the
 // canonical provider app ID. Display metadata may lag a rename, but another
-// app ID is never accepted as Forge MCP.
+// A different app ID, including the retired Forge MCP app, is never accepted as OrdaX MCP.
 export function prepareProviderMcpMentionSearch(doc,composer,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
     mentionSearchQuery:'@Ordax mcp'
