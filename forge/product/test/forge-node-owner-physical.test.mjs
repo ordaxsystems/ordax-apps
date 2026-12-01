@@ -98,7 +98,7 @@ test('physical isolated Windows Node owns OAuth, MCP gateway and SQLite without 
     fs.writeFileSync(preload,`import fs from 'node:fs';
 globalThis.fetch=async(url,init={})=>{
   const u=new URL(String(url));
-  if(u.origin!=='https://forge-mcp.ordax.com.br')throw Error('forge_test_no_external_network');
+  if(u.origin!=='https://mcp.ordax.com.br')throw Error('forge_test_no_external_network');
   const stage=u.pathname.split('/').pop();
   if(stage==='claim'){
     await new Promise(resolve=>setTimeout(resolve,1200));
