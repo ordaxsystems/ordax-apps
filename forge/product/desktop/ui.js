@@ -2122,7 +2122,7 @@ async function inspectMcpForForjador(){
   for(const label of mcpStatusLabels)label.textContent='Observando somente OrdaX MCP no compositor do GPT…';
   try{
     const result=await window.ordax?.providerMcpSelection?.('ordax-mcp');
-    displayMcpSelectionState(result?.state,'forge-mcp');
+    displayMcpSelectionState(result?.state,'ordax-mcp');
   }catch{
     displayMcpSelectionState('unavailable','ordax-mcp');
   }finally{for(const button of mcpCheckButtons)button.disabled=false;}
