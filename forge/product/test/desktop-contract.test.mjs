@@ -1132,7 +1132,8 @@ test('GPT intelligence is external to the passive App and Forge MCP owns project
   assert.doesNotMatch(main,/createOrchestratorKernel\(\{[\s\S]{0,1600}\bprovider\s*:/);
   assert.doesNotMatch(main,/ownerDispatch/);
   assert.doesNotMatch(main,/const mcpApp='forge-mcp'|async function runTask\(|ordax:tasks:send/);
-  assert.doesNotMatch(orchestratorUI,/Conecte e selecione OrdaX MCP|forjador_send|proposal_send/);
+  assert.match(orchestratorUI,/Conecte e selecione OrdaX MCP/);
+  assert.doesNotMatch(orchestratorUI,/forjador_send|proposal_send/);
   assert.doesNotMatch(main,/GROQ_API_KEY|createGroqCoordinatorConversation|supervisor:key:save/);
   assert.doesNotMatch(host,/GROQ_API_KEY|api\.groq\.com|createChatGPTPlanConnection/);
   assert.doesNotMatch(uiHtml,/labSupervisorKeySettings|chatgptPlanSettings|capabilityGroq/);
