@@ -176,7 +176,7 @@ test('real ChatGPT add-context control is uniquely hit-tested before DOM activat
 });
 
 test('real ChatGPT picker binds only the exact installed OrdaX MCP app ID',()=>{
-  const spec=providerMcpAppSpec('forge-mcp');
+  const spec=providerMcpAppSpec('ordax-mcp');
   let y=750,scrolled=0,open=true,clicks=0;
   const rect=(width=260)=>({left:40,top:y,width,height:36});
   const option=(id,text,width=260)=>({
@@ -218,7 +218,7 @@ test('real ChatGPT picker binds only the exact installed OrdaX MCP app ID',()=>{
 });
 
 test('OrdaX MCP mention fallback searches only the canonical provider app ID',()=>{
-  const spec=providerMcpAppSpec('forge-mcp');
+  const spec=providerMcpAppSpec('ordax-mcp');
   let expanded='true',focused=false,clicks=0,y=180;
   const trigger={
     getAttribute:name=>name==='aria-expanded'?expanded:null,
@@ -408,7 +408,7 @@ test('Forge displays explicit MCP state in Forjador and connections, without sil
 });
 
 test('missing Add Context button permits only exact-ID @ mention search, never a textual Forge claim',()=>{
-  const spec=providerMcpAppSpec('forge-mcp');
+  const spec=providerMcpAppSpec('ordax-mcp');
   let candidates=[],focused=0,clicked=0;
   const form={querySelectorAll:()=>candidates};
   const doc={activeElement:null,defaultView:{innerWidth:800,innerHeight:600},
