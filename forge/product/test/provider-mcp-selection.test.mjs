@@ -338,7 +338,7 @@ test('Forge UI presents one OrdaX MCP connection and keeps selection separate fr
   assert.doesNotMatch(coordinatorUi,/Conecte e selecione Forge MCP/);
   assert.doesNotMatch(main,/mcpApp='forge-mcp'|app='forge-mcp'/);
 });
- 
+
 test('missing Add Context button permits only exact-ID @ mention search, never a textual Forge claim',()=>{
   const spec=providerMcpAppSpec('ordax-mcp');
   let candidates=[],focused=0,clicked=0;
