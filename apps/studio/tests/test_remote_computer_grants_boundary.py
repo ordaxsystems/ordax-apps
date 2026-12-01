@@ -41,11 +41,12 @@ class RemoteComputerGrantBoundaryTests(unittest.TestCase):
         self.assertNotIn("remoteComputerGrants", self.safety)
         self.assertNotIn("takeBackComputerControl", self.safety)
 
-    def test_runtime_activity_indicator_does_not_claim_permissions(self) -> None:
-        self.assertIn("computerActivityStatus", self.safety)
-        self.assertIn("Computer Control em uso", self.safety)
+    def test_studio_does_not_invent_computer_activity_or_authorization_status(self) -> None:
+        self.assertNotIn("computerActivityStatus", self.safety)
+        self.assertNotIn("Computer Control em uso", self.safety)
         self.assertNotIn("grant_groups", self.safety)
         self.assertNotIn("Retomar controle", self.safety)
+        self.assertNotIn("Owner Dev", self.safety)
 
     def test_app_intelligence_read_remains_distinct(self) -> None:
         self.assertIn("app-intelligence-read", self.computer)
