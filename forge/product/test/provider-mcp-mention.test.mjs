@@ -43,5 +43,5 @@ test('OrdaX mention never provides authorization and the retired Forge app token
   assert.throws(()=>providerMcpMention('forge-mcp'),/provider_mcp_app_invalid/);
   assert.throws(()=>withForjadorMcpMention('Use @forge-mcp'),/provider_mcp_app_conflict/);
   assert.throws(()=>withProviderMcpMention('Use @forge-mcp'),/provider_mcp_app_conflict/);
-  assert.throws(()=>withProviderMcpMention('Use @ordax-mcp e @ordax-mcp'),/provider_mcp_app_conflict/);
+  assert.throws(()=>withProviderMcpMention('Use @forge-mcp e @ordax-mcp'),/provider_mcp_app_conflict/);
 });
