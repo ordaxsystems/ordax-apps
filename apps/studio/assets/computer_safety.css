@@ -1,12 +1,1 @@
-.computerControlIndicator{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  border-color:rgba(222,92,92,.5);
-  background:rgba(222,92,92,.1);
-  color:#f0c3c3;
-  font-weight:700;
-}
-.computerControlIndicator.live{
-  box-shadow:inset 0 0 0 1px rgba(222,92,92,.2);
-}
+/* No Computer Control grant or activity panel is rendered by Studio. */
