@@ -126,7 +126,7 @@ export function activateProviderMcpAddContextTrigger(doc,composer) {
 
 // Match exactly one requested installed app in the OPEN provider menu by the
 // canonical provider app ID. Display metadata may lag a rename, but another
-// A different app ID, including the retired Forge MCP app, is never accepted as OrdaX MCP.
+// app ID, including the retired Forge MCP app, is never accepted as OrdaX MCP.
 export function prepareProviderMcpMentionSearch(doc,composer,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
     mentionSearchQuery:'@Ordax mcp'
