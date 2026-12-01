@@ -978,7 +978,7 @@ function friendlyError(error) {
     provider_navigation_timeout: 'A navegação do ChatGPT não foi confirmada. O rascunho foi preservado; confira o painel antes de qualquer nova tentativa.',
     provider_mcp_app_unavailable: 'O OrdaX MCP não apareceu na busca de apps do ChatGPT. Confira a conexão do app nesta conta, sem repetir envios. O rascunho foi preservado.',
     provider_mcp_search_result_unavailable: 'O ChatGPT não confirmou o token autorizado do OrdaX MCP após a seleção. Verifique o app no painel GPT. Nenhuma mensagem foi enviada.',
-    provider_mcp_token_unverified: 'O ChatGPT exibiu um nome de app, mas o token do Forge MCP não pôde ser verificado. Confira a conexão; nada foi enviado.',
+    provider_mcp_token_unverified: 'O ChatGPT exibiu um nome de app, mas o token do OrdaX MCP não pôde ser verificado. Confira a conexão; nada foi enviado.',
     provider_mcp_search_option_unhittable: 'O OrdaX MCP foi encontrado, mas seu controle não pôde ser selecionado com segurança. Verifique o painel GPT antes de tentar novamente.',
     provider_mcp_search_ambiguous: 'Há mais de um resultado compatível na seleção do OrdaX MCP. Escolha o app oficial no ChatGPT; nenhum envio foi feito.',
     provider_mcp_selection_required: 'Selecione o OrdaX MCP oficial nesta conversa do ChatGPT. O rascunho foi preservado e nada foi enviado.',
