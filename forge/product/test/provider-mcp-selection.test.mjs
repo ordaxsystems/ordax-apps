@@ -432,7 +432,7 @@ test('missing Add Context button permits only exact-ID @ mention search, never a
   assert.equal(prepareProviderMcpMentionSearch(doc,composer,spec).ready,false);
   // A different installed app ID is never Forge, even with a matching label.
   const other={...option,getAttribute:key=>key==='data-plugin-impression-id'?
-    'asdk_app_6ad82c252584819192ac71cf3389e4a6':null};
+    'asdk_app_6af8d30d21388191a9673484150a8b4a':null};
   doc.querySelectorAll=()=>[other];
   composer.innerText='';
   assert.equal(inspectProviderMcpMentionOption(doc,spec).optionCount,0);
