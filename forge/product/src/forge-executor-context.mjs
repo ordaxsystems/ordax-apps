@@ -11,7 +11,7 @@ export const FORGE_EXECUTION_DISCIPLINE=Object.freeze([
 const FORGE_EXECUTION_DISCIPLINE_TEXT=FORGE_EXECUTION_DISCIPLINE.join(' ');
 export const FORGE_EXECUTOR_PROTOCOL=Object.freeze({
   version:'ordax.forge.executor-protocol/1',
-  guidanceRevision:'2026-11-25.1',
+  guidanceRevision:'2026-12-01.1',
   guidanceOnly:true,
   roles:Object.freeze({
     user:'Requests a result in ChatGPT connected only to OrdaX MCP; Forge App-owned tools are projected into that same session, so the user never needs a second MCP registration or to write MCP commands.',
