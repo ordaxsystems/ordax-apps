@@ -1780,7 +1780,7 @@ registerUiHandler('ordax:forge:local-mcp:status',async event=>{
   const productAccount=forgeProductSession.status();
   const remoteGateway=forgeRemoteGateway.status();
   return {...forgeLocalMcp.status(),appTrusted:forgeMcpTrusted.isAppTrusted(),
-    publicEndpoint:'https://forge-mcp.ordax.com.br/mcp',
+    publicEndpoint:'https://mcp.ordax.com.br/mcp',
     productAccount,remoteGateway,
     // A registered native instance is not proof that ChatGPT selected this
     // app or that an external MCP tools/call completed.
