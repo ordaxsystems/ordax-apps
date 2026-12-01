@@ -13,7 +13,7 @@ test('Forjador and independent GPT Works request OrdaX MCP without fabricating a
     assert.equal(withForjadorMcpMention('  Crie um site \\n',{authorSource}),'  Crie um site \\n');
   }
   assert.equal(providerMcpMention(),'@ordax-mcp');
-  assert.equal(withProviderMcpMention('Crie um site'),'Crie um site\n\n@forge-mcp');
+  assert.equal(withProviderMcpMention('Crie um site'),'Crie um site\n\n@ordax-mcp');
   assert.equal(withProviderMcpMention('Use @ordax-mcp'),'Use @ordax-mcp');
   assert.equal(mentionWasRequested('Ação @ordax-mcp'),true);
   assert.equal(mentionWasRequested('somente forge-mcp'),false);
