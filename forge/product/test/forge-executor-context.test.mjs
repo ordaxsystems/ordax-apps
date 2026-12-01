@@ -35,8 +35,8 @@ test('canonical instructions reference only real typed MCP tool names, never inv
   assert.doesNotMatch(FORGE_MCP_INSTRUCTIONS,/\bGroq\b/i);
   assert.doesNotMatch(FORGE_SCOPED_MCP_INSTRUCTIONS,/\bGroq\b/i);
   assert.match(FORGE_MCP_INSTRUCTIONS,/GPT is the intelligence layer/);
-  assert.match(FORGE_MCP_INSTRUCTIONS,/Forge MCP owns authorized project tools, claims, memory and receipts/);
-  assert.match(FORGE_MCP_INSTRUCTIONS,/Forge App passively stores and presents canonical state/);
+  assert.match(FORGE_MCP_INSTRUCTIONS,/Forge App owns its project tools, Tasks, claims, memory and receipts/);
+  assert.match(FORGE_MCP_INSTRUCTIONS,/ChatGPT connects only to OrdaX MCP/);
   assert.match(scoped,/never (?:grants a lease|grants a claim)/);
   assert.match(scoped,/never (?:wakes|wake)/i);
   assert.match(scoped,/never (?:triggers a notification|trigger a notification)/i);
@@ -69,7 +69,7 @@ test('Forge exposes project context without granting filesystem access or inferr
   await assert.rejects(service.invoke(foreign,'project_context',{projectId:id}),/orchestrator_access_denied/);
 });
 
-test('Forge MCP advertises its operating protocol as discovery, not as a new grant',async t=>{
+test('Forge App protocol is projected through OrdaX MCP discovery, not as a new grant',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forge-mcp-context-'));
   const store=new Store(path.join(dir,'data.sqlite'));
   t.after(()=>{store.close();fs.rmSync(dir,{recursive:true,force:true});});
@@ -81,6 +81,8 @@ test('Forge MCP advertises its operating protocol as discovery, not as a new gra
     params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'test',version:'1'}}});
   assert.equal(hello.result.instructions.includes(FORGE_MCP_INSTRUCTIONS),true);
   assert.equal(hello.result.instructions.includes('general computer shell'),true);
+  assert.equal(hello.result.instructions.includes('ChatGPT connects only to OrdaX MCP'),true);
+  assert.equal(hello.result.instructions.includes('separate Forge MCP registration'),false);
   await mcp.handle({jsonrpc:'2.0',method:'notifications/initialized'});
   const list=await mcp.handle({jsonrpc:'2.0',id:2,method:'tools/list'});
   assert.equal(list.result.tools.some(x=>x.name==='forge_project_context'),true);
