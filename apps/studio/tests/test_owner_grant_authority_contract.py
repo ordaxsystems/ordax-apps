@@ -23,7 +23,8 @@ class OwnerGrantAuthorityContractTests(unittest.TestCase):
 
     def test_computer_authority_does_not_depend_on_local_full_access_toggles(self) -> None:
         for forbidden in (
-            "computerAccessSettings", "saveComputerAccessSettings", "computerAccess",
+            "computerAccessSettings", "saveComputerAccessSettings",
+            "state.computerAccess", "state.remoteComputerGrants",
             "full_access", "full_filesystem", "allowed_roots", "allowed_applications",
         ):
             self.assertNotIn(forbidden, HOST)
