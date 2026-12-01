@@ -323,15 +323,13 @@ test('Forge displays explicit MCP state in Forjador and connections, without sil
   assert.match(preload,/ordax:provider:mcp-selection/);
   assert.match(worker,/classifyProviderMcpSelection/);
   assert.match(worker,/requiresMcp:this\.streamContext\?\.requiresMcp===true,app:mcpApp/);
-  assert.match(main,/const currentRequest=withForjadorMcpMention\(String\(prompt\|\|''\),\{authorSource,app:mcpApp\}\)/);
-  assert.match(main,/continuationPacket\?\.prompt \|\| currentRequest/);
-  assert.doesNotMatch(main,/withForjadorMcpMention\(\s*\(projectContext/);
-  assert.match(main,/requiresMcpForProjectPrompt\(userRequest,\{projectContinuation\}\)/);
-  assert.doesNotMatch(main,/const mcpWorkRequired\s*=\s*allowCoordinatorTask\s*\|\|/,
-    'Forjador text-only messages must never open the MCP picker');
-  assert.match(main,/const userRequest=typeof mcpRequest==='string'\?mcpRequest:prompt/);
-  assert.match(main,/mentionWasRequested\(userRequest,mcpApp\)/);
-  assert.match(main,/authorSource,mcpRequest:content/);
+  // The external ChatGPT entry is OrdaX MCP; the worker stages and verifies
+  // the exact selected app token before any provider submission.
+  assert.match(worker,/async prepareMcpPrompt\(\{prompt,chatUrl=null,newSession=false,mcpApp='ordax-mcp'/);
+  assert.match(worker,/requireSelectedMcpForPrompt\(prompt,selection/);
+  assert.match(ui,/mention_requested:/);
+  assert.match(ui,/OrdaX MCP/);
+  assert.doesNotMatch(main,/mcpApp='forge-mcp'|app='forge-mcp'/);
   assert.match(main,/providerRunPresentationWorkers\.add\(runWorker\)/);
   assert.match(main,/providerRunPresentationWorkers\.delete\(runWorker\)/);
   assert.match(main,/candidate\.view\.setVisible\(true\)/);
