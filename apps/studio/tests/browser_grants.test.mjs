@@ -15,9 +15,6 @@ function harness(){
   };
   const state={
     project:'local-slug',
-    computerAccess:{enabled:true,full_access:false,full_filesystem:false,allowed_roots:['C:/work'],allowed_applications:[],revision:'rev'},
-    remoteComputerGrants:{clients:[],grant_groups:[]},
-    remoteComputerGrantStatus:{ok:true},
     remoteAppIntelligenceGrants:{clients:[],grant_groups:[]},
     remoteAppIntelligenceGrantStatus:{ok:true},
     remoteProjectBrowserGrantStatus:{ok:true},
