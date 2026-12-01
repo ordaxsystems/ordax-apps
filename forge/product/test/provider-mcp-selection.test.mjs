@@ -17,7 +17,7 @@ test('a visible plugin name never constitutes an MCP invocation receipt',()=>{
     selectedIntegration:'ordax'
   });
   assert.equal(ordax.integration,'ordax');
-  assert.equal(forge.invocationVerified,false);
+  assert.equal(ordax.invocationVerified,false);
   const retiredForge=classifyProviderMcpSelection({
     composerPresent:true,exactSelectedControl:true,selectedIntegration:'forge'
   });
@@ -78,7 +78,7 @@ test('only the exact installed OrdaX MCP app identity attests selection',()=>{
   const spec=providerMcpAppSpec('ordax-mcp');
   const appPath='app://'+spec.providerAppId;
   const canonical={
-    'app-mention-name':'forge-mcp','app-mention-display-name':'Ordax mcp',
+    'app-mention-name':'ordax-mcp','app-mention-display-name':'Ordax mcp',
     'app-mention-path':appPath,'data-prompt-link-href':appPath,
     'data-prompt-link-label':'$ordax-mcp','data-appearance':'inline-mention',
     'contenteditable':'false'
@@ -91,11 +91,11 @@ test('only the exact installed OrdaX MCP app identity attests selection',()=>{
     inspectProviderMcpComposerSelection({querySelectorAll:()=>nodes},spec));
   assert.equal(selection([mention()]).state,'selection_visible');
   assert.equal(selection([]).selectionObserved,false);
-  assert.equal(selection([mention({'app-mention-display-name':'OrdaX MCP'})]).selectionObserved,false);
+  assert.equal(selection([mention({'app-mention-display-name':'Forge MCP'})]).selectionObserved,false);
   assert.equal(selection([mention({'contenteditable':'true'})]).state,'name_visible_unverified');
-  assert.equal(selection([mention({'app-mention-path':'app://asdk_app_6ad82c252584819192ac71cf3389e4a6',
-    'data-prompt-link-href':'app://asdk_app_6ad82c252584819192ac71cf3389e4a6',
-    'app-mention-display-name':'Ordax mcp'})]).selectionObserved,false);
+  assert.equal(selection([mention({'app-mention-path':'app://asdk_app_6af8d30d21388191a9673484150a8b4a',
+    'data-prompt-link-href':'app://asdk_app_6af8d30d21388191a9673484150a8b4a',
+    'app-mention-display-name':'Forge MCP'})]).selectionObserved,false);
   assert.equal(selection([mention(),mention()]).selectionObserved,false);
   assert.equal(inspectProviderMcpComposerSelection(null,spec).composerPresent,false);
 });
@@ -135,11 +135,11 @@ test('real app token alone is reusable on a clean composer, not a user draft',()
     composerPresent:true,exactNamedControl:true,exactSelectedControl:true
   });
   const absent=classifyProviderMcpSelection({composerPresent:true});
-  const spec=providerMcpAppSpec('forge-mcp');
+  const spec=providerMcpAppSpec('ordax-mcp');
   assert.equal(isStandaloneMcpSelection('OrdaX MCP',selected,spec),true);
-  assert.equal(isStandaloneMcpSelection(' @forge-mcp ',selected,spec),true);
-  assert.equal(isStandaloneMcpSelection('Ordax mcp',selected,spec),false);
-  assert.equal(isStandaloneMcpSelection('@ordax-mcp',selected,spec),false);
+  assert.equal(isStandaloneMcpSelection(' @ordax-mcp ',selected,spec),true);
+  assert.equal(isStandaloneMcpSelection('Ordax mcp',selected,spec),true);
+  assert.equal(isStandaloneMcpSelection('@ordax-mcp',selected,spec),true);
   assert.equal(isStandaloneMcpSelection('OrdaX MCP',absent,spec),false);
   assert.equal(isStandaloneMcpSelection('@ordax-mcp',absent,spec),false);
   assert.equal(isStandaloneMcpSelection('Forge MCP crie um site',selected),false);
@@ -357,7 +357,7 @@ test('Forge displays explicit MCP state in Forjador and connections, without sil
   assert.match(worker,/requiresMcp = false, mcpApp='ordax-mcp'/);
   assert.doesNotMatch(worker,/mcpApp='forge-mcp'|app='forge-mcp'|\|\|'forge-mcp'/);
   assert.match(coordinatorUi,/Conecte e selecione OrdaX MCP/);
-  assert.doesNotMatch(coordinatorUi,/Conecte e selecione OrdaX MCP/);
+  assert.doesNotMatch(coordinatorUi,/Conecte e selecione Forge MCP/);
   assert.match(worker,/isStandaloneMcpSelection\(initial\.text,initialSelection,spec\)/);
   assert.match(worker,/isStandaloneMcpSelection\(readyComposer\.text,readySelection,spec\)/);
   assert.match(worker,/if\(startsFresh&&!reuseHomeToken\)await this\.#startNewChat\(\)/);
