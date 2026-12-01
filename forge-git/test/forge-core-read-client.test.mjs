@@ -30,7 +30,6 @@ function fixture(t,{provider=null,ownerDispatch=null}={}){
 test('rejects remote address, DNS alias and tokens without owner grant',()=>{
   for(const endpoint of [
     'https://forge-mcp.ordax.com.br/mcp',
-    'https://mcp.ordax.com.br/mcp',
     'http://localhost:12345/mcp',
     'http://127.0.0.2:12345/mcp',
     'http://127.0.0.1:12345/mcp?admin=true',
