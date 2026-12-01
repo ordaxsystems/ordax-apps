@@ -12,23 +12,23 @@ test('a visible plugin name never constitutes an MCP invocation receipt',()=>{
   assert.equal(selected.state,'selection_visible');
   assert.equal(selected.selectionObserved,true);
   assert.equal(selected.invocationVerified,false);
-  const forge=classifyProviderMcpSelection({
+  const ordax=classifyProviderMcpSelection({
     composerPresent:true,exactNamedControl:true,exactSelectedControl:true,
-    selectedIntegration:'forge'
+    selectedIntegration:'ordax'
   });
-  assert.equal(forge.integration,'forge');
+  assert.equal(ordax.integration,'ordax');
   assert.equal(forge.invocationVerified,false);
-  const fallback=classifyProviderMcpSelection({
-    composerPresent:true,exactSelectedControl:true,selectedIntegration:'ordax'
+  const retiredForge=classifyProviderMcpSelection({
+    composerPresent:true,exactSelectedControl:true,selectedIntegration:'forge'
   });
-  assert.equal(fallback.integration,null,'other MCP providers never become Forge authority');
+  assert.equal(retiredForge.integration,null,'the retired Forge MCP app never becomes OrdaX authority');
   assert.equal(classifyProviderMcpSelection({composerPresent:true,exactNamedControl:true}).selectionObserved,false);
   assert.equal(classifyProviderMcpSelection({composerPresent:true}).state,'not_observed');
   assert.equal(classifyProviderMcpSelection(null).state,'unavailable');
 });
 
 test('MCP work must not be sent when the composer only contains a literal mention',()=>{
-  const prompt='Crie um site para minha cafeteria\n\n@forge-mcp';
+  const prompt='Crie um site para minha cafeteria\n\n@ordax-mcp';
   assert.throws(()=>requireSelectedMcpForPrompt(prompt,classifyProviderMcpSelection({composerPresent:true})),/provider_mcp_selection_required/);
   assert.throws(()=>requireSelectedMcpForPrompt(prompt,classifyProviderMcpSelection({composerPresent:true,exactNamedControl:true})),/provider_mcp_selection_required/);
   assert.equal(requireSelectedMcpForPrompt(prompt,classifyProviderMcpSelection({composerPresent:true,exactNamedControl:true,exactSelectedControl:true})),true);
@@ -74,13 +74,13 @@ test('natural project building requests require MCP even without a mention',()=>
     {requiresMcp:true}),true);
 });
 
-test('only the exact installed Forge MCP app identity attests selection',()=>{
-  const spec=providerMcpAppSpec('forge-mcp');
+test('only the exact installed OrdaX MCP app identity attests selection',()=>{
+  const spec=providerMcpAppSpec('ordax-mcp');
   const appPath='app://'+spec.providerAppId;
   const canonical={
-    'app-mention-name':'forge-mcp','app-mention-display-name':'Forge mcp',
+    'app-mention-name':'forge-mcp','app-mention-display-name':'Ordax mcp',
     'app-mention-path':appPath,'data-prompt-link-href':appPath,
-    'data-prompt-link-label':'$forge-mcp','data-appearance':'inline-mention',
+    'data-prompt-link-label':'$ordax-mcp','data-appearance':'inline-mention',
     'contenteditable':'false'
   };
   const mention=(overrides={})=>({
@@ -91,7 +91,7 @@ test('only the exact installed Forge MCP app identity attests selection',()=>{
     inspectProviderMcpComposerSelection({querySelectorAll:()=>nodes},spec));
   assert.equal(selection([mention()]).state,'selection_visible');
   assert.equal(selection([]).selectionObserved,false);
-  assert.equal(selection([mention({'app-mention-display-name':'Ordax mcp'})]).selectionObserved,false);
+  assert.equal(selection([mention({'app-mention-display-name':'OrdaX MCP'})]).selectionObserved,false);
   assert.equal(selection([mention({'contenteditable':'true'})]).state,'name_visible_unverified');
   assert.equal(selection([mention({'app-mention-path':'app://asdk_app_6ad82c252584819192ac71cf3389e4a6',
     'data-prompt-link-href':'app://asdk_app_6ad82c252584819192ac71cf3389e4a6',
@@ -136,12 +136,12 @@ test('real app token alone is reusable on a clean composer, not a user draft',()
   });
   const absent=classifyProviderMcpSelection({composerPresent:true});
   const spec=providerMcpAppSpec('forge-mcp');
-  assert.equal(isStandaloneMcpSelection('Forge MCP',selected,spec),true);
+  assert.equal(isStandaloneMcpSelection('OrdaX MCP',selected,spec),true);
   assert.equal(isStandaloneMcpSelection(' @forge-mcp ',selected,spec),true);
   assert.equal(isStandaloneMcpSelection('Ordax mcp',selected,spec),false);
   assert.equal(isStandaloneMcpSelection('@ordax-mcp',selected,spec),false);
-  assert.equal(isStandaloneMcpSelection('Forge MCP',absent,spec),false);
-  assert.equal(isStandaloneMcpSelection('@forge-mcp',absent,spec),false);
+  assert.equal(isStandaloneMcpSelection('OrdaX MCP',absent,spec),false);
+  assert.equal(isStandaloneMcpSelection('@ordax-mcp',absent,spec),false);
   assert.equal(isStandaloneMcpSelection('Forge MCP crie um site',selected),false);
   assert.equal(isStandaloneMcpSelection('Crie um site',selected),false);
   assert.equal(isStandaloneMcpSelection('Forge MCP Forge MCP',selected),false);
@@ -175,7 +175,7 @@ test('real ChatGPT add-context control is uniquely hit-tested before DOM activat
   assert.equal(inspectProviderMcpAddContextTrigger(doc,null).selectable,false);
 });
 
-test('real ChatGPT Forge MCP picker binds only the exact installed Forge app ID',()=>{
+test('real ChatGPT picker binds only the exact installed OrdaX MCP app ID',()=>{
   const spec=providerMcpAppSpec('forge-mcp');
   let y=750,scrolled=0,open=true,clicks=0;
   const rect=(width=260)=>({left:40,top:y,width,height:36});
@@ -185,7 +185,7 @@ test('real ChatGPT Forge MCP picker binds only the exact installed Forge app ID'
     scrollIntoView:()=>{scrolled++;y=240;},contains:node=>node===null,
     click:()=>{clicks++;}
   });
-  const first=option(spec.providerAppId,'Forge MCP Forge MCP');
+  const first=option(spec.providerAppId,'OrdaX MCP OrdaX MCP');
   const another=option('asdk_app_vercel','VercelVercel');
   let values=[first,another],hit=first;
   const openTrigger={getClientRects:()=>[{}]};
@@ -202,9 +202,9 @@ test('real ChatGPT Forge MCP picker binds only the exact installed Forge app ID'
   assert.equal(selected.y,258);
   assert.deepEqual(activateProviderMcpPickerOption(doc,spec),{activated:true,optionCount:1});
   assert.equal(clicks,1);
-  values=[first,option(spec.providerAppId,'Forge mcp')];
+  values=[first,option(spec.providerAppId,'Ordax mcp')];
   assert.equal(inspectProviderMcpPickerOption(doc,spec).selectable,false);
-  values=[option(spec.providerAppId,'Forge MCP',0),another];
+  values=[option(spec.providerAppId,'OrdaX MCP',0),another];
   assert.equal(inspectProviderMcpPickerOption(doc,spec).optionCount,0);
   values=[first];hit=another;
   assert.equal(inspectProviderMcpPickerOption(doc,spec).selectable,false);
@@ -212,12 +212,12 @@ test('real ChatGPT Forge MCP picker binds only the exact installed Forge app ID'
   hit=first;open=false;
   assert.equal(inspectProviderMcpPickerOption(doc,spec).selectable,false);
   assert.equal(inspectProviderMcpPickerOption(null,spec).selectable,false);
-  values=[option('asdk_app_6ad82c252584819192ac71cf3389e4a6','Forge MCP Forge MCP')];open=true;hit=values[0];
+  values=[option('asdk_app_6af8d30d21388191a9673484150a8b4a','Forge MCP Forge MCP')];open=true;hit=values[0];
   assert.equal(inspectProviderMcpPickerOption(doc,spec).optionCount,0,
-    'another installed app ID must never become Forge authority');
+    'the retired Forge app ID must never become OrdaX authority');
 });
 
-test('Forge MCP mention fallback searches only the canonical provider app ID',()=>{
+test('OrdaX MCP mention fallback searches only the canonical provider app ID',()=>{
   const spec=providerMcpAppSpec('forge-mcp');
   let expanded='true',focused=false,clicks=0,y=180;
   const trigger={
@@ -246,7 +246,7 @@ test('Forge MCP mention fallback searches only the canonical provider app ID',()
     elementFromPoint:()=>hit
   };
   const prepared=prepareProviderMcpMentionSearch(doc,composer,spec);
-  assert.deepEqual(prepared,{ready:true,query:'@Forge MCP'});
+  assert.deepEqual(prepared,{ready:true,query:'@Ordax mcp'});
   assert.equal(expanded,'false');
   assert.equal(focused,true);
   const inspected=inspectProviderMcpMentionOption(doc,spec);
@@ -318,7 +318,7 @@ test('Forge displays explicit MCP state in Forjador and connections, without sil
   const worker=fs.readFileSync(path.join(root,'desktop/embedded-worker.mjs'),'utf8');
   for(const id of ['forjadorMcpCheck','forjadorMcpStatus','settingsMcpCheck','settingsMcpState'])
     assert.match(html,new RegExp('id="'+id+'"'));
-  assert.match(ui,/providerMcpSelection\?\.\('forge-mcp'\)/);
+  assert.match(ui,/providerMcpSelection\?\.\('ordax-mcp'\)/);
   assert.match(main,/ordax:provider:mcp-selection/);
   assert.match(preload,/ordax:provider:mcp-selection/);
   assert.match(worker,/classifyProviderMcpSelection/);
@@ -352,12 +352,12 @@ test('Forge displays explicit MCP state in Forjador and connections, without sil
   const committedAt=main.indexOf('store.beginProviderRun(taskId');
   assert.ok(preparedAt>=0&&preparedAt<committedAt,
     'real app token must be prepared before committing the Run');
-  assert.match(worker,/async prepareMcpPrompt\(\{prompt,chatUrl=null,newSession=false,mcpApp='forge-mcp'(?:,ensureRunPresentation=null)?\}/);
-  assert.match(worker,/inspectMcpSelectionReadOnly\(\{allowDuringRun=false,app='forge-mcp'\}/);
-  assert.match(worker,/requiresMcp = false, mcpApp='forge-mcp'/);
-  assert.doesNotMatch(worker,/mcpApp='ordax-mcp'|app='ordax-mcp'|\|\|'ordax-mcp'/);
+  assert.match(worker,/async prepareMcpPrompt\(\{prompt,chatUrl=null,newSession=false,mcpApp='ordax-mcp'(?:,ensureRunPresentation=null)?\}/);
+  assert.match(worker,/inspectMcpSelectionReadOnly\(\{allowDuringRun=false,app='ordax-mcp'\}/);
+  assert.match(worker,/requiresMcp = false, mcpApp='ordax-mcp'/);
+  assert.doesNotMatch(worker,/mcpApp='forge-mcp'|app='forge-mcp'|\|\|'forge-mcp'/);
+  assert.match(coordinatorUi,/Conecte e selecione OrdaX MCP/);
   assert.doesNotMatch(coordinatorUi,/Conecte e selecione OrdaX MCP/);
-  assert.match(coordinatorUi,/Conecte e selecione Forge MCP/);
   assert.match(worker,/isStandaloneMcpSelection\(initial\.text,initialSelection,spec\)/);
   assert.match(worker,/isStandaloneMcpSelection\(readyComposer\.text,readySelection,spec\)/);
   assert.match(worker,/if\(startsFresh&&!reuseHomeToken\)await this\.#startNewChat\(\)/);
@@ -419,7 +419,7 @@ test('missing Add Context button permits only exact-ID @ mention search, never a
     getBoundingClientRect:()=>({left:20,top:20,width:180,height:38}),
     scrollIntoView(){},contains:x=>x===this,click(){clicked++}};
   assert.deepEqual(prepareProviderMcpMentionSearch(doc,composer,spec),
-    {ready:true,query:'@Forge MCP'});
+    {ready:true,query:'@Ordax mcp'});
   assert.equal(focused,1);
   assert.equal(inspectProviderMcpMentionOption(doc,spec).optionCount,1);
   assert.deepEqual(activateProviderMcpMentionOption(doc,spec),
