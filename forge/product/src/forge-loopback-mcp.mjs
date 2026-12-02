@@ -8,36 +8,27 @@ export const FORGE_APP_MCP_SCOPE='forge_app';
 // operations in the contract. Project bootstrapping has one external authority:
 // mission_create. project_create/project_quick_create/project_auto_title remain
 // App-internal storage/UI mechanics, not overlapping MCP entrypoints.
-const APP_MCP_EXCLUDED=new Set([
+const APP_MCP_INTERNAL_EXCLUDED=new Set([
   'project_create','project_quick_create','project_auto_title',
-  // Rename is App-local historical project metadata, not an external MCP
-  // administration action. Dedicated OrdaX OS is fixed to one project.
-  'project_rename',
-  // Historical single-repository binding is App-local metadata. The
-  // dedicated OrdaX OS product derives repo scope from the OS ownership
-  // contract and Runtime authorization, not a model-provided URL.
-  'project_repository_set',
-  // Project observation is only an intent flag today: there is no external
-  // observation executor to authorize. Keep it in the owner App IPC, not in
-  // the bounded public GPT MCP catalog. work_accept uses the reclaimed slot.
-  'project_observation_set',
-  // Legacy single-root filesystem/worktree/command operations cannot safely
-  // address the eight independently owned OrdaX repositories. Keep their
-  // implementation in the native App contract, but expose only the
-  // repository-scoped Owner ports to ChatGPT.
+  'project_rename','project_repository_set','project_observation_set',
+  'autonomous_dialogue_status'
+]);
+// Native App implementations remain in the shared ORCHESTRATOR_TOOLS contract.
+// The remote ChatGPT projection omits the old one-root terminal/filesystem port
+// and its diagnostic/acceptance projections; dedicated OrdaX OS work uses the
+// per-repository Owner ports. Node/Electron native hosts may advertise their
+// separately authorized subset from FORGE_INTERNAL_APP_MCP_OPERATIONS.
+const APP_MCP_REMOTE_EXCLUDED=new Set([
   'project_files_list','project_file_read','project_file_write',
   'project_worktree_prepare','project_worktree_review',
   'project_worktree_verify','project_worktree_integrate',
   'project_command_run','work_accept','repository_observe',
-  // App-local status projections and legacy proposals are replaced by
-  // project_preflight, repository_* ports, Task state and work_messages.
-  'project_files_status','project_development_status','proposals_list',
-  // Legacy autonomous-dialogue rows are readable only inside the passive App.
-  // GPT coordination uses Task claims/progress/memory instead.
-  'autonomous_dialogue_status'
+  'project_files_status','project_development_status','proposals_list'
 ]);
-export const FORGE_APP_MCP_OPERATIONS=Object.freeze(ORCHESTRATOR_TOOLS
-  .map(tool=>tool.operation).filter(op=>!APP_MCP_EXCLUDED.has(op)));
+export const FORGE_INTERNAL_APP_MCP_OPERATIONS=Object.freeze(ORCHESTRATOR_TOOLS
+  .map(tool=>tool.operation).filter(op=>!APP_MCP_INTERNAL_EXCLUDED.has(op)));
+export const FORGE_APP_MCP_OPERATIONS=Object.freeze(FORGE_INTERNAL_APP_MCP_OPERATIONS
+  .filter(op=>!APP_MCP_REMOTE_EXCLUDED.has(op)));
 export const FORGE_LOCAL_MCP_OPERATIONS=Object.freeze(FORGE_APP_MCP_OPERATIONS
   .filter(op=>op!=='mission_create'));
 const MAX_REQUEST_BYTES=180_000;
