@@ -14,10 +14,11 @@ const APP_MCP_INTERNAL_EXCLUDED=new Set([
   'autonomous_dialogue_status'
 ]);
 // Native App implementations remain in the shared ORCHESTRATOR_TOOLS contract.
-// The remote ChatGPT projection omits the old one-root terminal/filesystem port
-// and its diagnostic/acceptance projections; dedicated OrdaX OS work uses the
-// per-repository Owner ports. Node/Electron native hosts may advertise their
-// separately authorized subset from FORGE_INTERNAL_APP_MCP_OPERATIONS.
+// The remote ChatGPT projection omits old one-root terminal/filesystem and
+// status projections. It retains work_accept for ordinary single-workspace
+// projects; dedicated OrdaX OS policy filters it until multi-repo acceptance
+// receipts are owned by the per-repository integration ports. Node/Electron
+// hosts derive their native subset from FORGE_INTERNAL_APP_MCP_OPERATIONS.
 const APP_MCP_REMOTE_EXCLUDED=new Set([
   'status','project_files_list','project_file_read','project_file_write',
   'project_worktree_prepare','project_worktree_review',
