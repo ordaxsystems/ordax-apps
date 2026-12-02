@@ -17,7 +17,8 @@ import {forgeExternalProcessEnvironment} from '../src/forge-external-process-env
 const REPO='ordaxsystems/ordax-apps';
 const run=(cwd,...argv)=>execFileSync('git',argv,{cwd,encoding:'utf8',timeout:10000,windowsHide:true}).trim();
 async function fixture(t){
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forge-repository-read-'));
+  // Windows runners may expose RUNNER_TEMP through a junction; production rejects aliases.
+  const dir=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'forge-repository-read-')));
   const root=path.join(dir,'repository');fs.mkdirSync(root);
   run(root,'init','-q');run(root,'config','user.email','forge-test@example.invalid');
   run(root,'config','user.name','Forge Test');
