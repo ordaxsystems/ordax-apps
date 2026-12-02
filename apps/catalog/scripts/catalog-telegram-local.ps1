@@ -1,6 +1,7 @@
 param(
   [string]$Studio,
   [switch]$Resume,
+  [switch]$Status,
   [int]$Quality = 82,
   [string]$SourceRoot = $(if ($env:ORDAX_CATALOG_SOURCE) { $env:ORDAX_CATALOG_SOURCE } else { "$env:USERPROFILE\Downloads\telegram-2370335738-images" }),
   [string]$OutputRoot = $(if ($env:ORDAX_CATALOG_OUTPUT) { $env:ORDAX_CATALOG_OUTPUT } else { "$env:USERPROFILE\Documents\TONART-Telegram-Import\espelho-telegram\curadoria-local\ordax-catalog" })
@@ -13,6 +14,68 @@ if (-not $missionId) { $missionId = 'ordax-catalog-telegram-local-v1'; $env:ORDA
 
 $sourceRootFull = [System.IO.Path]::GetFullPath($SourceRoot).TrimEnd('\')
 $outputRootFull = [System.IO.Path]::GetFullPath($OutputRoot).TrimEnd('\')
+if ($Status) {
+  if (-not (Test-Path -LiteralPath $outputRootFull -PathType Container)) {
+    Write-Output "ORDAX_CATALOG_STATUS=EMPTY outputRoot=$outputRootFull"
+    exit 0
+  }
+  $totals = @{ studios = 0; completed = 0; running = 0; partial = 0; batches = 0; images = 0; duplicates = 0; errors = 0 }
+  $rows = New-Object System.Collections.Generic.List[object]
+  foreach ($studioOutputDir in (Get-ChildItem -LiteralPath $outputRootFull -Directory -Force | Sort-Object Name)) {
+    $checkpointFiles = @()
+    $rootCheckpoint = Join-Path $studioOutputDir.FullName '.catalog-checkpoint.json'
+    if (Test-Path -LiteralPath $rootCheckpoint -PathType Leaf) {
+      $checkpointFiles = @((Get-Item -LiteralPath $rootCheckpoint))
+    } else {
+      $checkpointFiles = @(Get-ChildItem -LiteralPath $studioOutputDir.FullName -Directory -Filter 'batch-*' -Force -ErrorAction SilentlyContinue | ForEach-Object {
+        $candidate = Join-Path $_.FullName '.catalog-checkpoint.json'
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) { Get-Item -LiteralPath $candidate }
+      })
+    }
+    if ($checkpointFiles.Count -eq 0) { continue }
+    $studioName = $studioOutputDir.Name
+    try { $studioName = [string](Get-Content -LiteralPath $checkpointFiles[0].FullName -Raw | ConvertFrom-Json).studio } catch {}
+    $studioIndexPath = Join-Path $studioOutputDir.FullName 'catalog-studio-manifest.json'
+    if (Test-Path -LiteralPath $studioIndexPath -PathType Leaf) {
+      try { $studioName = (Get-Content -LiteralPath $studioIndexPath -Raw | ConvertFrom-Json).studio } catch {}
+    }
+    $studioStatus = 'completed'
+    $studioImages = 0
+    $studioDuplicates = 0
+    $studioErrors = 0
+    foreach ($checkpointFile in $checkpointFiles) {
+      try {
+        $checkpointData = Get-Content -LiteralPath $checkpointFile.FullName -Raw | ConvertFrom-Json
+        $batchStatus = [string]$checkpointData.status
+        if ($batchStatus -eq 'running') { $studioStatus = 'running' }
+        elseif ($batchStatus -eq 'partial' -and $studioStatus -ne 'running') { $studioStatus = 'partial' }
+        $studioImages += @($checkpointData.completed.PSObject.Properties).Count
+        $studioDuplicates += @($checkpointData.duplicates.PSObject.Properties).Count
+        $studioErrors += @($checkpointData.errors.PSObject.Properties).Count
+      } catch {
+        $studioStatus = 'partial'
+        $studioErrors++
+      }
+    }
+    $totals.studios++
+    $totals.batches += $checkpointFiles.Count
+    $totals.images += $studioImages
+    $totals.duplicates += $studioDuplicates
+    $totals.errors += $studioErrors
+    if ($studioStatus -eq 'completed') { $totals.completed++ }
+    elseif ($studioStatus -eq 'running') { $totals.running++ }
+    else { $totals.partial++ }
+    $rows.Add([pscustomobject]@{ Studio=$studioName; Status=$studioStatus; Batches=$checkpointFiles.Count; Completed=$studioImages; Duplicates=$studioDuplicates; Errors=$studioErrors })
+  }
+  $rows | Format-Table -AutoSize | Out-String | Write-Output
+  $gifReport = Join-Path $outputRootFull 'excluded-animated-gif.json'
+  $gifCount = 0
+  if (Test-Path -LiteralPath $gifReport -PathType Leaf) {
+    try { $gifCount = [int](Get-Content -LiteralPath $gifReport -Raw | ConvertFrom-Json).count } catch {}
+  }
+  Write-Output "ORDAX_CATALOG_STATUS studios=$($totals.studios) completed=$($totals.completed) running=$($totals.running) partial=$($totals.partial) batches=$($totals.batches) completedImages=$($totals.images) duplicates=$($totals.duplicates) errors=$($totals.errors) excludedAnimatedGif=$gifCount outputRoot=$outputRootFull"
+  exit 0
+}
 if (-not (Test-Path -LiteralPath $sourceRootFull -PathType Container)) { throw "Telegram source root does not exist: $sourceRootFull" }
 if ($outputRootFull.StartsWith($sourceRootFull + '\',[System.StringComparison]::OrdinalIgnoreCase) -or $outputRootFull -eq $sourceRootFull) {
   throw 'Catalog output must be outside the immutable Telegram source root.'
