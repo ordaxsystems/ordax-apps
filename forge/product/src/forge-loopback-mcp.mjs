@@ -21,6 +21,18 @@ const APP_MCP_EXCLUDED=new Set([
   // observation executor to authorize. Keep it in the owner App IPC, not in
   // the bounded public GPT MCP catalog. work_accept uses the reclaimed slot.
   'project_observation_set',
+  // Electron window state/capture and direct shell-control actions are native
+  // App UI capabilities, not external ChatGPT tools. Keep app_ui_inspect as
+  // the single safe inspection affordance; mutations stay inside native UI.
+  'app_view_status','app_view_capture','app_ui_click','app_ui_fill','app_ui_scroll',
+  // The live View click/fill controls and isolated probe belong to the native
+  // Forge renderer. The public catalog keeps project_view_capture as read-only.
+  'project_view_probe','project_view_live_inspect',
+  'project_view_live_click','project_view_live_fill',
+  // Runtime workspace bindings are local capability plumbing, not GPT scope.
+  'workspace_status','workspace_snapshot','workspace_bind',
+  // GitHub observation cache is App metadata, not a live external read port.
+  'repository_observe',
   // Legacy autonomous-dialogue rows are readable only inside the passive App.
   // GPT coordination uses Task claims/progress/memory instead.
   'autonomous_dialogue_status'
