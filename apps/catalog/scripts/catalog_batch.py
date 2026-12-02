@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
 from datetime import datetime, timezone
@@ -17,8 +18,10 @@ except ImportError as exc:
     raise SystemExit("OrdaX Catalog batch worker requires Pillow with WebP support") from exc
 
 MANIFEST_SCHEMA = "ordax.catalog-manifest/1"
-CHECKPOINT_SCHEMA = "ordax.catalog-batch-checkpoint/1"
+CHECKPOINT_SCHEMA = "ordax.catalog-batch-checkpoint/2"
+CHECKPOINT_SCHEMA_V1 = "ordax.catalog-batch-checkpoint/1"
 MAX_ENTRIES = 10000
+MAX_SOURCE_FILES = 100000
 MAX_DIMENSION = 100000
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 HASH_RE = re.compile(r"^[a-f0-9]{64}$")
@@ -27,10 +30,11 @@ ENTRY_KEYS = {
     "id", "studio", "sourceName", "webpName", "sourceBytes", "webpBytes",
     "sourceSha256", "webpSha256", "width", "height", "quality", "status",
 }
-CHECKPOINT_KEYS = {
+CHECKPOINT_KEYS_V1 = {
     "schema", "jobId", "missionId", "sourceRoot", "outputRoot", "manifestPath",
     "studio", "quality", "status", "updatedAt", "completed", "duplicates", "errors",
 }
+CHECKPOINT_KEYS = CHECKPOINT_KEYS_V1 | {"batchIndex", "batchSize", "selectionSha256"}
 
 
 def utc_now() -> str:
@@ -140,8 +144,8 @@ def collect_images(source_root: Path) -> tuple[list[Path], list[tuple[str, str]]
         except OSError as exc:
             scan_errors.append((str(path), f"scan error: {exc}"))
     files.sort(key=lambda item: item.relative_to(source_root).as_posix().casefold())
-    if len(files) > MAX_ENTRIES:
-        raise ValueError(f"Batch exceeds the {MAX_ENTRIES} image safety limit; split it into smaller batches")
+    if len(files) > MAX_SOURCE_FILES:
+        raise ValueError(f"Source exceeds the {MAX_SOURCE_FILES} image safety limit; select a smaller source root")
     return files, scan_errors
 
 
@@ -174,24 +178,38 @@ def load_checkpoint(
     manifest_path: Path,
     studio: str,
     quality: int,
+    batch_index: int,
+    batch_size: int | None,
+    selection_sha256: str,
 ) -> dict[str, Any]:
     exists = checkpoint_path.exists()
     if exists and not resume:
         raise FileExistsError("Checkpoint already exists; use --resume to continue this job")
     if resume and not exists:
         raise FileNotFoundError("Cannot resume: checkpoint does not exist")
+    expected_base = {
+        "jobId": job_id,
+        "sourceRoot": str(source_root),
+        "outputRoot": str(output_root),
+        "manifestPath": str(manifest_path),
+        "studio": studio,
+        "quality": quality,
+    }
     if exists:
         checkpoint = read_json(checkpoint_path)
-        if set(checkpoint) != CHECKPOINT_KEYS or checkpoint.get("schema") != CHECKPOINT_SCHEMA:
+        schema = checkpoint.get("schema")
+        if schema == CHECKPOINT_SCHEMA_V1 and set(checkpoint) == CHECKPOINT_KEYS_V1:
+            if batch_index != 0 or batch_size is not None:
+                raise ValueError("Legacy checkpoint cannot be resumed as a partitioned batch")
+            expected = expected_base
+        elif schema == CHECKPOINT_SCHEMA and set(checkpoint) == CHECKPOINT_KEYS:
+            expected = expected_base | {
+                "batchIndex": batch_index,
+                "batchSize": batch_size,
+                "selectionSha256": selection_sha256,
+            }
+        else:
             raise ValueError("Checkpoint schema or fields are invalid")
-        expected = {
-            "jobId": job_id,
-            "sourceRoot": str(source_root),
-            "outputRoot": str(output_root),
-            "manifestPath": str(manifest_path),
-            "studio": studio,
-            "quality": quality,
-        }
         for key, value in expected.items():
             if checkpoint.get(key) != value:
                 raise ValueError(f"Checkpoint mismatch for {key}; refusing unsafe resume")
@@ -209,6 +227,9 @@ def load_checkpoint(
         "manifestPath": str(manifest_path),
         "studio": studio,
         "quality": quality,
+        "batchIndex": batch_index,
+        "batchSize": batch_size,
+        "selectionSha256": selection_sha256,
         "status": "running",
         "updatedAt": utc_now(),
         "completed": {},
@@ -228,6 +249,8 @@ def process_batch(
     checkpoint: str | Path | None = None,
     resume: bool = False,
     mission_id: str | None = None,
+    batch_index: int = 0,
+    batch_size: int | None = None,
     emit: Callable[[str], None] = print,
 ) -> dict[str, Any]:
     studio = studio.strip()
@@ -237,15 +260,36 @@ def process_batch(
         raise ValueError("jobId must use 1-80 letters, digits, dot, underscore or hyphen")
     if isinstance(quality, bool) or not isinstance(quality, int) or not 50 <= quality <= 100:
         raise ValueError("Quality must be an integer from 50 to 100")
+    if isinstance(batch_index, bool) or not isinstance(batch_index, int) or batch_index < 0:
+        raise ValueError("batchIndex must be a non-negative integer")
+    if batch_size is not None and (isinstance(batch_size, bool) or not isinstance(batch_size, int) or not 1 <= batch_size <= MAX_ENTRIES):
+        raise ValueError(f"batchSize must be an integer from 1 to {MAX_ENTRIES}")
+    if batch_size is None and batch_index != 0:
+        raise ValueError("batchIndex requires batchSize")
     source_root, output_root, manifest_path, checkpoint_path = prepare_paths(source, output, manifest, checkpoint)
     files, scan_errors = collect_images(source_root)
+    if batch_size is None:
+        if len(files) > MAX_ENTRIES:
+            raise ValueError(f"Source has {len(files)} images; use deterministic batches of at most {MAX_ENTRIES}")
+        selected_files = files
+    else:
+        start = batch_index * batch_size
+        selected_files = files[start:start + batch_size]
+        if not selected_files:
+            raise ValueError("batchIndex is beyond the source selection")
+    files = selected_files
     if not files and not scan_errors:
-        raise ValueError("No supported images found in the source folder")
+        raise ValueError("No supported images found in the selected source batch")
+    selection_names = [path.relative_to(source_root).as_posix() for path in files]
+    selection_sha256 = sha256_bytes("\n".join(selection_names).encode("utf-8"))
     output_root.mkdir(parents=True, exist_ok=True)
     active_mission_id = mission_id or os.environ.get("ORDAX_MISSION_ID", "")
 
-    state = load_checkpoint(checkpoint_path, resume, job_id, active_mission_id, source_root, output_root, manifest_path, studio, quality)
-    current_names = {path.relative_to(source_root).as_posix() for path in files}
+    state = load_checkpoint(
+        checkpoint_path, resume, job_id, active_mission_id, source_root, output_root,
+        manifest_path, studio, quality, batch_index, batch_size, selection_sha256,
+    )
+    current_names = set(selection_names)
     completed: dict[str, dict[str, Any]] = {}
     seen_hashes: dict[str, str] = {}
     for relative, entry in sorted(state["completed"].items()):
@@ -316,9 +360,15 @@ def process_batch(
                 width, height = image.size
                 if width < 1 or height < 1 or width > MAX_DIMENSION or height > MAX_DIMENSION:
                     raise ValueError("image dimensions exceed the supported range")
-                has_alpha = "A" in image.getbands() or "transparency" in image.info
-                converted_image = image.convert("RGBA" if has_alpha else "RGB")
-                converted_image.save(temporary_path, format="WEBP", quality=quality, method=6, exact=True)
+                if source_path.suffix.lower() == ".webp":
+                    if image.format != "WEBP":
+                        raise ValueError(".webp extension does not match the decoded image format")
+                    # Preserve Telegram WebP bytes exactly; do not lossy-recompress an existing WebP.
+                    shutil.copyfile(source_path, temporary_path)
+                else:
+                    has_alpha = "A" in image.getbands() or "transparency" in image.info
+                    converted_image = image.convert("RGBA" if has_alpha else "RGB")
+                    converted_image.save(temporary_path, format="WEBP", quality=quality, method=6, exact=True)
             if sha256_file(source_path) != source_hash:
                 raise ValueError("source changed during conversion; retry this file")
             if temporary_path.is_symlink():
@@ -378,6 +428,9 @@ def process_batch(
         "schema": MANIFEST_SCHEMA,
         "createdAt": utc_now(),
         "studio": studio,
+        "batchIndex": batch_index,
+        "batchSize": batch_size,
+        "sourceSelectionSha256": selection_sha256,
         "count": len(entries),
         "entries": entries,
     }
@@ -447,6 +500,8 @@ def build_parser() -> argparse.ArgumentParser:
     process.add_argument("--manifest")
     process.add_argument("--checkpoint")
     process.add_argument("--resume", action="store_true")
+    process.add_argument("--batch-index", type=int, default=0)
+    process.add_argument("--batch-size", type=int)
     verify = subparsers.add_parser("verify", help="verify manifest metadata and all WebP output hashes")
     verify.add_argument("--manifest", required=True)
     verify.add_argument("--output", required=True)
@@ -466,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
                 manifest=args.manifest,
                 checkpoint=args.checkpoint,
                 resume=args.resume,
+                batch_index=args.batch_index,
+                batch_size=args.batch_size,
             )
             return 0 if result["errors"] == 0 else 2
         verified = verify_manifest(args.manifest, args.output)
