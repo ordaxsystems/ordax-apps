@@ -19,7 +19,7 @@ Para pastas locais ou sincronizadas com milhares de imagens, use o worker recupe
 - `missions/catalog-batch.template.json`: contrato da missão.
 - `requirements.txt`: Pillow 13.0.0 com suporte WebP.
 
-Na interface, preencha origem, saída, studio e ID estável do lote. **Exportar plano de missão** gera um JSON com caminhos, ambiente, missionId e critérios. O botão não inicia processos nativos: execute o worker pelo OrdaX MCP em processo supervisionado.
+Na interface, preencha origem, saída, studio e ID estável do lote. **Exportar plano de missão** gera um JSON com caminhos, ambiente, missionId e critérios. O botão não inicia processos nativos: execute o worker pelo OrdaX MCP em processo supervisionado. O ZIP component-slot contém somente os roots first-party aprovados; o worker Python/PowerShell é um companion local do repositório e não está dentro do ZIP.
 
 O worker grava `catalog-manifest.json` e `.catalog-checkpoint.json` na saída. A origem permanece somente leitura. Para retomar, mantenha o mesmo missionId, jobId, origem, saída, studio e qualidade e marque `ORDAX_CATALOG_RESUME=true`. Arquivos com checkpoint e hash válidos são reutilizados; somente resultados ausentes ou divergentes são reprocessados.
 
