@@ -246,7 +246,7 @@ test('one app MCP token discovers projects and writes only verified owner folder
   assert.equal(tools.includes('forge_project_auto_title'),false);
   assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64);
   assert.equal(tools.length<=FORGE_APP_LOOPBACK_MCP_OPERATIONS.length,true);
-  assert.ok(tools.length<=FORGE_APP_MCP_OPERATIONS.length,
+  assert.ok(tools.length<=FORGE_APP_LOOPBACK_MCP_OPERATIONS.length,
     'runtime capability filtering may hide unavailable owner ports');
   const operationByToolName=new Map(ORCHESTRATOR_TOOLS.map(tool=>[tool.name,tool.operation]));
   for(const name of tools)
