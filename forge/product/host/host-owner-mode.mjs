@@ -55,7 +55,7 @@ export function resolveForgeNodeHostMode({
        arg.startsWith('--remote-debugging-port='))))
     throw Error('forge_node_owner_explicit_windows_profile_required');
   const localAppData=environment.LOCALAPPDATA;
-  if(typeof localAppData!=='string'||!path.isAbsolute(localAppData))
+  if(typeof localAppData!=='string'||!path.win32.isAbsolute(localAppData))
     throw Error('forge_node_owner_localappdata_unavailable');
   const {userRoot,staged}=resolveLabUserRoot({argv:[],localAppData});
   if(staged)throw Error('forge_node_owner_staged_profile_forbidden');
