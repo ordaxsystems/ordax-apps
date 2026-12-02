@@ -37,8 +37,15 @@ export function createForgeOrdaxRepositoryCatalog({
     throw Error('forge_ordax_catalog_documents_required');
 
   const checkout=path.resolve(documentsDirectory,'GitHub','ordax-os');
+  const windowsComparable=value=>path.win32.normalize(String(value))
+    // realpathSync.native may return the extended-length device namespace,
+    // while Documents/known-folder paths use the ordinary Win32 form.
+    // Remove only the representation prefix; actual resolved locations remain distinct.
+    .replace(/^\\\\\?\\UNC\\/i,'\\\\')
+    .replace(/^\\\\\?\\/,'')
+    .replace(/[\\/]+$/,'').toLowerCase();
   const same=(a,b)=>process.platform==='win32'
-    ?a.toLowerCase()===b.toLowerCase():a===b;
+    ?windowsComparable(a)===windowsComparable(b):path.resolve(a)===path.resolve(b);
   const command=(root,args,options={})=>git('git',['-C',root,...args],{
     timeout:7000,maxBuffer:MAX_BYTES+4096,windowsHide:true,...options
   });
