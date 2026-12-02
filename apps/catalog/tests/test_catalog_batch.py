@@ -36,7 +36,7 @@ class CatalogBatchTests(unittest.TestCase):
         Image.new("RGBA" if fmt == "PNG" else "RGB", (5, 4), color).save(path, format=fmt)
         return path
 
-    def run_batch(self, *, job_id="catalog-test-001", resume=False, quality=82):
+    def run_batch(self, *, job_id="catalog-test-001", resume=False, quality=82, batch_index=0, batch_size=None):
         return process_batch(
             source=self.source,
             output=self.output,
@@ -45,6 +45,8 @@ class CatalogBatchTests(unittest.TestCase):
             quality=quality,
             resume=resume,
             mission_id="ordax-catalog-batch-test",
+            batch_index=batch_index,
+            batch_size=batch_size,
             emit=self.messages.append,
         )
 
@@ -73,6 +75,81 @@ class CatalogBatchTests(unittest.TestCase):
         self.assertEqual(checkpoint["schema"], CHECKPOINT_SCHEMA)
         self.assertEqual(checkpoint["status"], "completed")
         self.assertIn("copy.png", checkpoint["duplicates"])
+
+    def test_existing_webp_is_preserved_byte_for_byte(self):
+        source = self.create_image(self.source / "already.webp", (90, 30, 20), fmt="WEBP")
+        original_bytes = source.read_bytes()
+
+        result = self.run_batch()
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["converted"], 1)
+        self.assertEqual(result["errors"], 0)
+
+        manifest = verify_manifest(result["manifest"], self.output)
+        entry = manifest["entries"][0]
+        output_file = self.output / entry["webpName"]
+        self.assertEqual(output_file.read_bytes(), original_bytes)
+        self.assertEqual(entry["sourceSha256"], entry["webpSha256"])
+        with Image.open(output_file) as image:
+            self.assertEqual(image.format, "WEBP")
+
+    def test_partitioned_batches_are_stable_and_resume_guarded(self):
+        for name, color in [
+            ("a.png", (10, 20, 30, 255)),
+            ("b.png", (20, 30, 40, 255)),
+            ("c.png", (30, 40, 50, 255)),
+            ("d.png", (40, 50, 60, 255)),
+            ("e.png", (50, 60, 70, 255)),
+        ]:
+            self.create_image(self.source / name, color)
+
+        batch_names = []
+        for batch_index in range(3):
+            batch_output = self.root / f"batch-{batch_index}"
+            result = process_batch(
+                source=self.source,
+                output=batch_output,
+                studio="Studio Test",
+                job_id=f"catalog-chunk-{batch_index}",
+                batch_index=batch_index,
+                batch_size=2,
+                mission_id="ordax-catalog-batch-test",
+                emit=self.messages.append,
+            )
+            self.assertEqual(result["status"], "completed")
+            manifest = verify_manifest(result["manifest"], batch_output)
+            batch_names.extend(entry["sourceName"] for entry in manifest["entries"])
+
+        self.assertEqual(batch_names, ["a.png", "b.png", "c.png", "d.png", "e.png"])
+        self.assertEqual(len(set(batch_names)), 5)
+
+        resumed = process_batch(
+            source=self.source,
+            output=self.root / "batch-1",
+            studio="Studio Test",
+            job_id="catalog-chunk-1",
+            batch_index=1,
+            batch_size=2,
+            resume=True,
+            mission_id="ordax-catalog-batch-test",
+            emit=self.messages.append,
+        )
+        self.assertEqual(resumed["converted"], 0)
+        self.assertEqual(resumed["resumed"], 2)
+
+        self.create_image(self.source / "bb.png", (60, 70, 80, 255))
+        with self.assertRaisesRegex(ValueError, "selectionSha256"):
+            process_batch(
+                source=self.source,
+                output=self.root / "batch-1",
+                studio="Studio Test",
+                job_id="catalog-chunk-1",
+                batch_index=1,
+                batch_size=2,
+                resume=True,
+                mission_id="ordax-catalog-batch-test",
+                emit=self.messages.append,
+            )
 
     def test_resume_rebuilds_missing_output_and_reuses_valid_output(self):
         self.create_image(self.source / "a.png", (230, 40, 80, 255))

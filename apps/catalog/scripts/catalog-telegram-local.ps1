@@ -47,78 +47,131 @@ if ($studioDirs.Count -eq 0) { throw "No studio folders found in $sourceRootFull
 $python = (Get-Command python.exe -ErrorAction Stop).Source
 $worker = Join-Path $PSScriptRoot 'catalog_batch.py'
 if (-not (Test-Path -LiteralPath $worker -PathType Leaf)) { throw "Canonical OrdaX Catalog worker missing: $worker" }
+$workerText = Get-Content -LiteralPath $worker -Raw
+if ($workerText -notmatch '(?m)^MAX_ENTRIES\s*=\s*(\d+)\s*$') { throw 'Could not read canonical MAX_ENTRIES from catalog_batch.py' }
+$batchLimit = [int]$Matches[1]
+$supportedExtensions = @('.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff')
 
-$processed = 0
-$skipped = 0
-$failed = 0
+$processedBatches = 0
+$skippedStudios = 0
 $totalStudios = $studioDirs.Count
-$index = 0
+$studioIndex = 0
 
 foreach ($studioDir in $studioDirs) {
-  $index++
+  $studioIndex++
   $studioName = $studioDir.Name
   $jobId = Get-StudioJobId $studioName
   $studioOutput = Join-Path $outputRootFull $jobId
-  $checkpoint = Join-Path $studioOutput '.catalog-checkpoint.json'
-  $manifest = Join-Path $studioOutput 'catalog-manifest.json'
 
-  $firstImage = Get-ChildItem -LiteralPath $studioDir.FullName -File -Recurse -ErrorAction SilentlyContinue |
-    Where-Object { $_.Extension.ToLowerInvariant() -in @('.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff') } |
-    Select-Object -First 1
-  if (-not $firstImage) {
-    $skipped++
-    Write-Output "ORDAX_CATALOG_STUDIO_SKIP name=$studioName reason=no_supported_images"
+  $imageCount = (Get-ChildItem -LiteralPath $studioDir.FullName -File -Recurse -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.Extension.ToLowerInvariant() -in $supportedExtensions } |
+    Measure-Object).Count
+  if ($imageCount -eq 0) {
+    $skippedStudios++
+    Write-Output "ORDAX_CATALOG_STUDIO_SKIP name=$studioName reason=no_supported_static_images"
     continue
   }
 
-  if (Test-Path -LiteralPath $checkpoint -PathType Leaf) {
-    if (-not $Resume) { throw "Checkpoint already exists for '$studioName'. Rerun with -Resume to safely continue: $checkpoint" }
-    $resumeArg = @('--resume')
-  } else {
-    if ($Resume) { Write-Output "ORDAX_CATALOG_RESUME_NEW_STUDIO name=$studioName" }
-    if (Test-Path -LiteralPath $studioOutput -PathType Container) {
-      $existing = Get-ChildItem -LiteralPath $studioOutput -Force -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($existing) { throw "Output exists without a checkpoint; refusing to overwrite studio '$studioName': $studioOutput" }
+  $batchSize = if ($imageCount -gt $batchLimit) { $batchLimit } else { $null }
+  $batchCount = if ($batchSize) { [int][Math]::Ceiling($imageCount / [double]$batchSize) } else { 1 }
+  $batchRecords = New-Object System.Collections.Generic.List[object]
+
+  for ($batchIndex = 0; $batchIndex -lt $batchCount; $batchIndex++) {
+    $batchSuffix = if ($batchSize) { "-b{0:D3}" -f ($batchIndex + 1) } else { '' }
+    $batchJobId = "$jobId$batchSuffix"
+    $batchOutput = if ($batchSize) { Join-Path $studioOutput ("batch-{0:D3}" -f ($batchIndex + 1)) } else { $studioOutput }
+    $checkpoint = Join-Path $batchOutput '.catalog-checkpoint.json'
+    $manifest = Join-Path $batchOutput 'catalog-manifest.json'
+
+    if (Test-Path -LiteralPath $checkpoint -PathType Leaf) {
+      if (-not $Resume) { throw "Checkpoint already exists for '$studioName' batch $($batchIndex + 1). Rerun with -Resume: $checkpoint" }
+      $resumeArg = @('--resume')
+    } else {
+      if (Test-Path -LiteralPath $batchOutput -PathType Container) {
+        $existing = Get-ChildItem -LiteralPath $batchOutput -Force -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($existing) { throw "Output exists without a checkpoint; refusing to overwrite '$batchOutput'" }
+      }
+      $resumeArg = @()
     }
-    $resumeArg = @()
+
+    Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=process status=running step_id=telegram-catalog summary=batch_$batchJobId resume_ref=$checkpoint idempotency_key=$missionId-$batchJobId-start"
+    Write-Output "ORDAX_CATALOG_BATCH_START studioIndex=$studioIndex totalStudios=$totalStudios studio=$studioName batch=$($batchIndex + 1)/$batchCount jobId=$batchJobId imageCount=$imageCount"
+
+    $pythonArgs = @(
+      $worker,'process',
+      '--source',$studioDir.FullName,
+      '--output',$batchOutput,
+      '--studio',$studioName,
+      '--job-id',$batchJobId,
+      '--quality',[string]$Quality,
+      '--manifest',$manifest,
+      '--checkpoint',$checkpoint,
+      '--batch-index',[string]$batchIndex
+    )
+    if ($batchSize) { $pythonArgs += @('--batch-size',[string]$batchSize) }
+    $pythonArgs += $resumeArg
+
+    & $python @pythonArgs
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0) {
+      Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=process status=failed step_id=telegram-catalog summary=batch_failed_$batchJobId exit_code=$exitCode resume_ref=$checkpoint idempotency_key=$missionId-$batchJobId-failed"
+      exit $exitCode
+    }
+
+    & $python $worker verify --manifest $manifest --output $batchOutput
+    if ($LASTEXITCODE -ne 0) {
+      Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=verify status=failed step_id=telegram-catalog summary=batch_manifest_verify_failed_$batchJobId resume_ref=$manifest idempotency_key=$missionId-$batchJobId-verify-failed"
+      exit $LASTEXITCODE
+    }
+
+    $manifestData = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+    $checkpointData = Get-Content -LiteralPath $checkpoint -Raw | ConvertFrom-Json
+    $manifestHash = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant()
+    $relativeManifest = $manifest.Substring($studioOutput.Length).TrimStart('\')
+    $batchRecords.Add([pscustomobject]@{
+      jobId = $batchJobId
+      batchIndex = $batchIndex
+      batchSize = $batchSize
+      manifest = $relativeManifest
+      manifestSha256 = $manifestHash
+      manifestCount = [int]$manifestData.count
+      checkpointStatus = [string]$checkpointData.status
+      duplicates = @($checkpointData.duplicates.PSObject.Properties).Count
+      errors = @($checkpointData.errors.PSObject.Properties).Count
+    })
+    $processedBatches++
+    Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=complete status=completed step_id=telegram-catalog summary=batch_verified_$batchJobId resume_ref=$manifest idempotency_key=$missionId-$batchJobId-complete"
   }
 
-  $indexForLog = $index
-  Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=process status=running step_id=telegram-catalog summary=studio_$jobId resume_ref=$checkpoint idempotency_key=$missionId-$jobId-start"
-  Write-Output "ORDAX_CATALOG_STUDIO_START index=$indexForLog total=$totalStudios name=$studioName jobId=$jobId"
-
-  $args = @(
-    $worker,'process',
-    '--source',$studioDir.FullName,
-    '--output',$studioOutput,
-    '--studio',$studioName,
-    '--job-id',$jobId,
-    '--quality',[string]$Quality,
-    '--manifest',$manifest,
-    '--checkpoint',$checkpoint
-  ) + $resumeArg
-
-  & $python @args
-  $exitCode = $LASTEXITCODE
-  if ($exitCode -ne 0) {
-    $failed++
-    Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=process status=failed step_id=telegram-catalog summary=studio_failed_$jobId exit_code=$exitCode resume_ref=$checkpoint idempotency_key=$missionId-$jobId-failed"
-    exit $exitCode
+  $studioManifestPath = Join-Path $studioOutput 'catalog-studio-manifest.json'
+  $totalManifestCount = 0
+  $totalDuplicateCount = 0
+  $totalErrorCount = 0
+  foreach ($record in $batchRecords) {
+    $totalManifestCount += [int]$record.manifestCount
+    $totalDuplicateCount += [int]$record.duplicates
+    $totalErrorCount += [int]$record.errors
   }
-
-  & $python $worker verify --manifest $manifest --output $studioOutput
-  if ($LASTEXITCODE -ne 0) {
-    $failed++
-    Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=verify status=failed step_id=telegram-catalog summary=studio_manifest_verify_failed_$jobId resume_ref=$manifest idempotency_key=$missionId-$jobId-verify-failed"
-    exit $LASTEXITCODE
+  $batchArray = $batchRecords.ToArray()
+  $studioManifest = @{
+    schema = 'ordax.catalog-studio-batches/1'
+    createdAt = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+    studio = $studioName
+    sourceRoot = $studioDir.FullName
+    batchCount = $batchArray.Length
+    manifestCount = $totalManifestCount
+    duplicateCount = $totalDuplicateCount
+    errorCount = $totalErrorCount
+    batches = $batchArray
   }
-
-  $processed++
-  Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=complete status=completed step_id=telegram-catalog summary=studio_verified_$jobId resume_ref=$manifest idempotency_key=$missionId-$jobId-complete"
+  $json = ConvertTo-Json -InputObject $studioManifest -Depth 8
+  $temporaryStudioManifest = $studioManifestPath + '.tmp'
+  [System.IO.File]::WriteAllText($temporaryStudioManifest,$json,[System.Text.UTF8Encoding]::new($false))
+  Move-Item -LiteralPath $temporaryStudioManifest -Destination $studioManifestPath -Force
+  Write-Output "ORDAX_CATALOG_STUDIO_VERIFIED name=$studioName batches=$($batchRecords.Count) manifestCount=$($studioManifest.manifestCount) duplicates=$($studioManifest.duplicateCount) errors=$($studioManifest.errorCount)"
 }
 
-Write-Output "ORDAX_CATALOG_TELEGRAM_SUMMARY processed=$processed skipped=$skipped failed=$failed totalStudios=$totalStudios outputRoot=$outputRootFull"
-if ($failed -gt 0) { exit 2 }
+Write-Output "ORDAX_CATALOG_TELEGRAM_SUMMARY processedBatches=$processedBatches skippedStudios=$skippedStudios failedBatches=0 totalStudios=$totalStudios outputRoot=$outputRootFull"
 Write-Output "ORDAX_MISSION_CHECKPOINT step=1 total=1 stage=complete status=completed step_id=telegram-catalog summary=all_local_studios_processed resume_ref=$outputRootFull idempotency_key=$missionId-all-studios-complete"
 $mutex.ReleaseMutex()
 $mutex.Dispose()
