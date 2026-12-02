@@ -211,7 +211,7 @@ export function createForgeLoopbackMcp({createMcp,authorizeProject,
         newSessionId=randomUUID();
         session=createMcp({projectId:grant.projectId===FORGE_APP_MCP_SCOPE?null:grant.projectId,
           allowedOperations:grant.projectId===FORGE_APP_MCP_SCOPE
-            ?FORGE_APP_MCP_OPERATIONS
+            ?FORGE_APP_LOOPBACK_MCP_OPERATIONS
             :FORGE_LOCAL_MCP_OPERATIONS.filter(op=>op!=='projects_list')});
       }else{
         if(typeof sessionId!=='string'||!SESSION.test(sessionId))
