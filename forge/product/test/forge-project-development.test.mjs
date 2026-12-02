@@ -160,7 +160,9 @@ test('one native owner grant enables real terminal, Git and revoke through the s
     params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'test',version:'1'}}});
   await mcp.handle({jsonrpc:'2.0',method:'notifications/initialized'});
   const listed=await mcp.handle({jsonrpc:'2.0',id:2,method:'tools/list'});
-  assert.equal(listed.result.tools.some(x=>x.name==='forge_project_command_run'),true);
+  assert.equal(listed.result.tools.some(x=>x.name==='forge_project_command_run'),false);
+  assert.equal(listed.result.tools.some(x=>x.name==='forge_repository_process_start'),true);
+  assert.equal(listed.result.tools.some(x=>x.name==='forge_repository_file_write'),true);
   assert.equal(listed.result.tools.some(x=>x.name==='forge_project_delete'),true);
   assert.equal(listed.result.tools.some(x=>x.name==='forge_work_send'),false);
 });
