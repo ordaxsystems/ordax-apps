@@ -1,6 +1,6 @@
 import {createOrchestratorMcp} from './orchestrator-mcp.mjs';
 import {ForgeRemoteGatewayClient} from './forge-remote-gateway-client.mjs';
-import {FORGE_APP_MCP_OPERATIONS} from './forge-loopback-mcp.mjs';
+import {FORGE_APP_MCP_OPERATIONS,FORGE_INTERNAL_APP_MCP_OPERATIONS} from './forge-loopback-mcp.mjs';
 import {observeMcpToolCall} from './forge-mcp-observation.mjs';
 import {dedicatedForgeMcpOperations} from './forge-dedicated-project.mjs';
 
@@ -23,7 +23,8 @@ export function createForgeRemoteMcpOwner({
      typeof onMutation!=='function'||typeof authorizeFileRead!=='function'||
      typeof onOwnerIdentityBound!=='function'||
      !Array.isArray(allowedOperations)||
-     allowedOperations.some(op=>!FORGE_APP_MCP_OPERATIONS.includes(op)))
+     allowedOperations.length>64||
+     allowedOperations.some(op=>!FORGE_INTERNAL_APP_MCP_OPERATIONS.includes(op)))
     throw Error('forge_remote_mcp_owner_ports_required');
 
   const mcp=createOrchestratorMcp({
@@ -120,7 +121,7 @@ const NODE_NATIVE_OPERATIONS=new Set([
 // Even with ports, every read/command/worktree checks the exact physical
 // workspace identity, durable native approval and Task lease where required.
 export const FORGE_NODE_REMOTE_MCP_OPERATIONS=Object.freeze(
-  FORGE_APP_MCP_OPERATIONS.filter(op=>NODE_SQLITE_OPERATIONS.has(op)));
+  FORGE_INTERNAL_APP_MCP_OPERATIONS.filter(op=>NODE_SQLITE_OPERATIONS.has(op)));
 export const FORGE_NODE_NATIVE_REMOTE_MCP_OPERATIONS=Object.freeze(
-  FORGE_APP_MCP_OPERATIONS.filter(op=>NODE_SQLITE_OPERATIONS.has(op)||
+  FORGE_INTERNAL_APP_MCP_OPERATIONS.filter(op=>NODE_SQLITE_OPERATIONS.has(op)||
     NODE_NATIVE_OPERATIONS.has(op)));
