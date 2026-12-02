@@ -25,12 +25,21 @@ const APP_MCP_REMOTE_EXCLUDED=new Set([
   'project_command_run','work_accept','repository_observe',
   'project_files_status','project_development_status','proposals_list'
 ]);
+// Local project loopback retains the legacy single-workspace project tools,
+// but excludes Electron UI/Views and workspace binding controls. Those stay
+// on their native, owner-authorized surfaces; they are not copied to loopback.
+const APP_MCP_LOCAL_EXCLUDED=new Set([
+  'app_view_status','app_view_capture','app_ui_inspect','app_ui_click',
+  'app_ui_fill','app_ui_scroll','project_view_capture','project_view_probe',
+  'project_view_live_inspect','project_view_live_click','project_view_live_fill',
+  'workspace_status','workspace_snapshot'
+]);
 export const FORGE_INTERNAL_APP_MCP_OPERATIONS=Object.freeze(ORCHESTRATOR_TOOLS
   .map(tool=>tool.operation).filter(op=>!APP_MCP_INTERNAL_EXCLUDED.has(op)));
 export const FORGE_APP_MCP_OPERATIONS=Object.freeze(FORGE_INTERNAL_APP_MCP_OPERATIONS
   .filter(op=>!APP_MCP_REMOTE_EXCLUDED.has(op)));
-export const FORGE_LOCAL_MCP_OPERATIONS=Object.freeze(FORGE_APP_MCP_OPERATIONS
-  .filter(op=>op!=='mission_create'));
+export const FORGE_LOCAL_MCP_OPERATIONS=Object.freeze(FORGE_INTERNAL_APP_MCP_OPERATIONS
+  .filter(op=>op!=='mission_create'&&!APP_MCP_LOCAL_EXCLUDED.has(op)));
 const MAX_REQUEST_BYTES=180_000;
 const MAX_RESPONSE_BYTES=450_000;
 const ID=/^(?:forge_app|project_[a-zA-Z0-9-]{1,100})$/;
