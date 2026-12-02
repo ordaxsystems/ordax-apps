@@ -19,8 +19,6 @@
     "taskAdd",
     "checkpoint",
     "productStatus",
-    "computerAccessSettings",
-    "saveComputerAccessSettings",
     "health",
     "briefing",
     "search",
@@ -44,9 +42,6 @@
 
   const OPTIONAL_METHODS = Object.freeze([
     "presentAssistantSurface",
-    "remoteComputerGrants",
-    "authorizeRemoteComputerGrant",
-    "revokeRemoteComputerGrant",
     "remoteAppIntelligenceGrants",
     "authorizeRemoteAppIntelligenceGrant",
     "revokeRemoteAppIntelligenceGrant",
