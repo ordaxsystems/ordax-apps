@@ -23,11 +23,11 @@ const physicalIdentity=folder=>{const stat=fs.statSync(folder,{bigint:true});
   return stat.dev.toString()+':'+stat.ino.toString();};
 const windowsComparable=value=>path.win32.normalize(String(value))
   // fs.realpathSync.native may return the Win32 extended-length namespace
-  // (\\\\?\\C:\\...) while the selected Owner path is an ordinary drive path.
+  // (\\?\C:\...) while the selected Owner path is an ordinary drive path.
   // Strip only that representation prefix; do not resolve or bypass reparse checks.
-  .replace(/^\\\\\\\\\\?\\\\UNC\\\\/i,'\\\\\\\\')
-  .replace(/^\\\\\\\\\\?\\\\/,'')
-  .replace(/[\\\\/]+$/,'').toLowerCase();
+  .replace(/^\\\\\?\\UNC\\/i,'\\\\')
+  .replace(/^\\\\\?\\/,'')
+  .replace(/[\\/]+$/,'').toLowerCase();
 const same=(a,b)=>process.platform==='win32'
   ?windowsComparable(a)===windowsComparable(b)
   :path.resolve(a)===path.resolve(b);
