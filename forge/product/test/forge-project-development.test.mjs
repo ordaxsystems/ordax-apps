@@ -14,24 +14,30 @@ import {FORGE_APP_MCP_OPERATIONS} from '../src/forge-loopback-mcp.mjs';
 import {ORCHESTRATOR_TOOLS} from '../src/forge-contract.mjs';
 import {createOrchestratorMcp} from '../src/orchestrator-mcp.mjs';
 
-test('public Forge MCP stays within the gateway budget and keeps App-local actions internal',()=>{
-  assert.ok(FORGE_APP_MCP_OPERATIONS.length>40);
-  assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64);
-  for(const name of ['project_delete','project_development_status',
-    'project_worktree_prepare','project_worktree_review','project_worktree_verify',
-    'project_worktree_integrate','project_command_run','project_file_write',
-    'project_context','command_get','project_pages_list','project_page_read',
-    'project_page_create','project_page_update','repository_document_open',
-    'repository_document_apply','work_claim','work_progress','work_dependency_set'])
+test('public Forge MCP stays within the gateway budget and uses per-repository Owner ports',()=>{
+  assert.equal(FORGE_APP_MCP_OPERATIONS.length,64);
+  for(const name of ['project_delete','project_context','command_get','project_preflight',
+    'forge_discover','project_repositories','repository_inspect','repository_files_list',
+    'repository_file_read','repository_git_status','repository_git_diff',
+    'repository_git_log','repository_git_branches','repository_file_write',
+    'repository_process_start','repository_process_status','repository_process_logs',
+    'repository_process_list','repository_process_stop','work_claim','work_progress',
+    'work_dependency_set','work_failover_prepare'])
     assert.ok(FORGE_APP_MCP_OPERATIONS.includes(name),'public tool missing '+name);
-  for(const name of ['project_rename','project_repository_set','project_observation_set',
-    'app_view_status','app_view_capture','app_ui_click','app_ui_fill','app_ui_scroll',
-    'project_view_probe','project_view_live_inspect','project_view_live_click',
-    'project_view_live_fill','workspace_status','workspace_snapshot','workspace_bind',
-    'repository_observe','work_send','forjador_send','proposal_send','autonomous_dialogue_continue'])
-    assert.equal(FORGE_APP_MCP_OPERATIONS.includes(name),false,'internal or retired tool leaked: '+name);
+  const appLocal=['project_rename','project_repository_set','project_observation_set',
+    'project_files_list','project_file_read','project_file_write','project_worktree_prepare',
+    'project_worktree_review','project_worktree_verify','project_worktree_integrate',
+    'project_command_run','work_accept','repository_observe','project_files_status',
+    'project_development_status','proposals_list'];
+  for(const name of appLocal){
+    assert.equal(FORGE_APP_MCP_OPERATIONS.includes(name),false,'legacy App-local tool leaked: '+name);
+    assert.ok(ORCHESTRATOR_TOOLS.some(tool=>tool.operation===name),
+      'native App implementation remains available: '+name);
+  }
+  for(const name of ['work_send','forjador_send','proposal_send','autonomous_dialogue_continue'])
+    assert.equal(FORGE_APP_MCP_OPERATIONS.includes(name),false);
   assert.ok(ORCHESTRATOR_TOOLS.some(tool=>tool.operation==='project_rename'),
-    'the native App contract retains project rename');
+    'native App contract retains project rename');
 });
 
 test('one native owner grant enables real terminal, Git and revoke through the same SQLite receipts',async t=>{
