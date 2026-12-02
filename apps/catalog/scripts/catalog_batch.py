@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import sys
+import time
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -80,7 +81,16 @@ def atomic_write_json(path: Path, value: dict[str, Any]) -> None:
         stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    # Windows scanners/indexers can briefly hold the destination during replace.
+    # Retry only transient permission failures; keep the flushed temp for recovery.
+    for attempt in range(7):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:
+            if attempt == 6:
+                raise
+            time.sleep(0.05 * (2 ** attempt))
 
 
 def read_json(path: Path) -> dict[str, Any]:

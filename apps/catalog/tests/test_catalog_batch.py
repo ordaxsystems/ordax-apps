@@ -3,13 +3,16 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PIL import Image
 
+from scripts import catalog_batch
 from scripts.catalog_batch import (
+    atomic_write_json,
     CHECKPOINT_SCHEMA,
     MANIFEST_SCHEMA,
     normalize_image_filename,
@@ -188,6 +191,24 @@ class CatalogBatchTests(unittest.TestCase):
         self.assertEqual(resumed["status"], "completed")
         self.assertEqual(resumed["errors"], 0)
         self.assertEqual(resumed["manifestCount"], 2)
+
+    def test_atomic_checkpoint_write_retries_transient_permission_error(self):
+        path = self.output / "checkpoint.json"
+        real_replace = catalog_batch.os.replace
+        attempts = 0
+
+        def flaky_replace(source, destination):
+            nonlocal attempts
+            attempts += 1
+            if attempts < 3:
+                raise PermissionError(5, "Access is denied", str(destination))
+            return real_replace(source, destination)
+
+        with mock.patch.object(catalog_batch.os, "replace", side_effect=flaky_replace):
+            atomic_write_json(path, {"checkpoint": True})
+
+        self.assertEqual(attempts, 3)
+        self.assertEqual(read_json(path), {"checkpoint": True})
 
     def test_output_inside_source_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "outside the source"):
