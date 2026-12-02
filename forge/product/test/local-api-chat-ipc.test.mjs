@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source=fs.readFileSync(new URL('../desktop/main.mjs',import.meta.url),'utf8');
+const loopback=fs.readFileSync(new URL('../src/forge-loopback-mcp.mjs',import.meta.url),'utf8');
 function fixture(){
   const handlers=new Map(),trusted={},context={
     worker:null,
@@ -44,5 +45,8 @@ test('desktop has no external-model key, internal GPT dispatcher or alternate co
   assert.doesNotMatch(source,/coordinator:null|GROQ_API_KEY|api\.groq\.com/);
   assert.doesNotMatch(source,/const mcpApp='forge-mcp'|async function runTask\(|ownerDispatch|ordax:tasks:send/);
   assert.match(source,/createForgeLoopbackMcp/);
-  assert.match(source,/FORGE_APP_MCP_OPERATIONS/);
+  assert.match(source,/createForgeLoopbackMcp/);
+  assert.match(source,/FORGE_APP_MCP_SCOPE/);
+  assert.match(loopback,/export const FORGE_APP_MCP_OPERATIONS/);
+  assert.match(loopback,/MAX_MCP_SESSIONS=64/);
 });
