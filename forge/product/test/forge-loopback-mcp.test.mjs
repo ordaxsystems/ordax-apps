@@ -8,7 +8,7 @@ import {Store} from '../src/store.mjs';
 import {OrchestratorService} from '../src/orchestrator-service.mjs';
 import {ForgeProjectFiles} from '../src/forge-project-files.mjs';
 import {createOrchestratorMcp} from '../src/orchestrator-mcp.mjs';
-import {createForgeLoopbackMcp,FORGE_APP_MCP_SCOPE,FORGE_APP_MCP_OPERATIONS} from '../src/forge-loopback-mcp.mjs';
+import {createForgeLoopbackMcp,FORGE_APP_MCP_SCOPE,FORGE_APP_MCP_OPERATIONS,FORGE_APP_LOOPBACK_MCP_OPERATIONS} from '../src/forge-loopback-mcp.mjs';
 
 function fixture(t,{onProjectFileChanged=()=>{}}={}) {
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'forge-loopback-'));
@@ -121,7 +121,9 @@ test('application MCP can create durable synthetic projects without exposing rec
     'forge_work_send','forge_forjador_send','forge_autonomous_dialogue_start',
     'forge_autonomous_dialogue_continue','forge_project_observation_set'])
     assert.ok(!tools.includes(name),'App-internal or recursive operation leaked into ChatGPT MCP: '+name);
-  assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64,'shared remote catalog must remain within the gateway contract');
+  assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64,'public ChatGPT catalog must remain within the gateway contract');
+  assert.ok(FORGE_APP_LOOPBACK_MCP_OPERATIONS.length>=FORGE_APP_MCP_OPERATIONS.length,
+    'native App loopback has its own bounded Owner-authorized projection');
   for(const name of ['forge_project_preflight','forge_discover','forge_project_context',
     'forge_project_repositories','forge_repository_inspect','forge_repository_files_list',
     'forge_repository_file_read','forge_repository_git_status','forge_repository_git_diff',
@@ -129,7 +131,8 @@ test('application MCP can create durable synthetic projects without exposing rec
     'forge_project_handoff','forge_project_activity','forge_work_claim',
     'forge_work_dependency_set','forge_work_failover_prepare'])
     assert.ok(tools.includes(name),'canonical coordination/repository tool missing: '+name);
-  assert.ok(tools.length<=64,'runtime capability filtering may only reduce the canonical catalog');
+  assert.ok(tools.length<=FORGE_APP_LOOPBACK_MCP_OPERATIONS.length,
+    'runtime capability filtering may only reduce the canonical local App catalog');
   const created=await rpc(ready.endpoint,ready.token,init.session,call(31,'mission_create',{
     name:'Synthetic autonomy lab',mission:'Exercise durable Task and Run continuity.',
     requestId:'app_mission_create_1'
