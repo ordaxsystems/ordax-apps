@@ -7,7 +7,7 @@ import {Store} from '../src/store.mjs';
 import {OrchestratorService} from '../src/orchestrator-service.mjs';
 import {ForgeProjectFiles} from '../src/forge-project-files.mjs';
 import {createOrchestratorMcp} from '../src/orchestrator-mcp.mjs';
-import {createForgeLoopbackMcp,FORGE_APP_MCP_SCOPE,FORGE_APP_MCP_OPERATIONS} from '../src/forge-loopback-mcp.mjs';
+import {createForgeLoopbackMcp,FORGE_APP_MCP_SCOPE,FORGE_APP_MCP_OPERATIONS,FORGE_APP_LOOPBACK_MCP_OPERATIONS} from '../src/forge-loopback-mcp.mjs';
 import {ORCHESTRATOR_TOOLS} from '../src/forge-contract.mjs';
 
 function fixture(t) {
@@ -235,8 +235,9 @@ test('one app MCP token discovers projects and writes only verified owner folder
   const list=await request(app.endpoint,app.token,init.session,
     {jsonrpc:'2.0',id:2,method:'tools/list'});
   const tools=list.body.result.tools.map(tool=>tool.name);
-  for(const tool of ['forge_projects_list','forge_project_file_write','forge_project_file_read'])
-    assert.ok(tools.includes(tool),tool+' must be available on the app');
+  for(const tool of ['forge_projects_list','forge_project_file_write','forge_project_file_read',
+    'forge_app_ui_inspect','forge_app_ui_click','forge_project_view_capture'])
+    assert.ok(tools.includes(tool),tool+' must be available on the App-local loopback');
   // ChatGPT has one project bootstrap authority: mission_create. Quick
   // creation and auto-title remain App UI mechanics and never duplicate it.
   assert.ok(tools.includes('forge_mission_create'));
@@ -244,11 +245,12 @@ test('one app MCP token discovers projects and writes only verified owner folder
   assert.equal(tools.includes('forge_project_quick_create'),false);
   assert.equal(tools.includes('forge_project_auto_title'),false);
   assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64);
+  assert.equal(tools.length<=FORGE_APP_LOOPBACK_MCP_OPERATIONS.length,true);
   assert.ok(tools.length<=FORGE_APP_MCP_OPERATIONS.length,
     'runtime capability filtering may hide unavailable owner ports');
   const operationByToolName=new Map(ORCHESTRATOR_TOOLS.map(tool=>[tool.name,tool.operation]));
   for(const name of tools)
-    assert.ok(FORGE_APP_MCP_OPERATIONS.includes(operationByToolName.get(name)),name);
+    assert.ok(FORGE_APP_LOOPBACK_MCP_OPERATIONS.includes(operationByToolName.get(name)),name);
   assert.ok(tools.includes('forge_project_activity'),
     'persisted activity/idle projection is available without adding a scheduler');
   assert.ok(tools.includes('forge_project_delete'), 'owner-authorized MCP can delete a confirmed project');
