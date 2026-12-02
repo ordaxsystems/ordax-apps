@@ -288,7 +288,7 @@ test('provider composer caret is placed after the selected app token before payl
   assert.equal(placeProviderComposerCaretAtEnd(null,composer),false);
 });
 
-test('project continuation preserves MCP preflight without gating standalone text chats',()=>{
+test('project continuation intent is classified separately from ordinary text and the worker enforces the selected OrdaX app',()=>{
   for(const prompt of [
     'continue','Continue.', 'prossiga', 'pode continuar', 'retome o trabalho',
     'avance a implementação', 'continue trabalhando', 'continue no projeto',
@@ -297,15 +297,18 @@ test('project continuation preserves MCP preflight without gating standalone tex
     assert.equal(requiresMcpForProjectPrompt(prompt,{projectContinuation:true}),true,prompt);
     assert.equal(requiresMcpForProjectPrompt(prompt),false,prompt);
     assert.throws(()=>requireSelectedMcpForPrompt(prompt,
-      classifyProviderMcpSelection({composerPresent:true}),{requiresMcp:true}),
+      classifyProviderMcpSelection({composerPresent:true}),{requiresMcp:true,app:'ordax-mcp'}),
       /provider_mcp_selection_required/);
   }
   for(const prompt of ['continue explicando','continue a história','resuma o projeto']) {
     assert.equal(requiresMcpForProjectPrompt(prompt,{projectContinuation:true}),false,prompt);
   }
-  const main=fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../desktop/main.mjs'),'utf8');
-  assert.match(main,/projectContinuation=task\.has_messages&&Boolean\(store\.db\.prepare\(/);
-  assert.match(main,/requiresMcpForProjectPrompt\(userRequest,\{projectContinuation\}\)/);
+  const worker=fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../desktop/embedded-worker.mjs'),'utf8');
+  assert.match(worker,/async prepareMcpPrompt\(\{prompt,chatUrl=null,newSession=false,mcpApp='ordax-mcp'/);
+  assert.match(worker,/requireSelectedMcpForPrompt\(observed\.text/);
+  assert.match(worker,/requireSelectedMcpForPrompt\(prompt,selection/);
+  assert.match(worker,/provider_mcp_prepared_prompt_unverified/);
+  assert.doesNotMatch(worker,/mcpApp='forge-mcp'|app='forge-mcp'/);
 });
 
 test('Forge UI presents one OrdaX MCP connection and keeps selection separate from grants',()=>{
