@@ -23,7 +23,8 @@ function checkout(root,repository){
   git(root,'remote','add','origin','https://github.com/'+repository+'.git');
 }
 test('local Owner root becomes a real Forge MCP read port only after the Owner restarts',async t=>{
-  const folder=await fsp.mkdtemp(path.join(os.tmpdir(),'forge-native-repo-restart-'));
+  // Windows runners may expose RUNNER_TEMP through a junction; production rejects aliases.
+  const folder=fs.realpathSync.native(await fsp.mkdtemp(path.join(os.tmpdir(),'forge-native-repo-restart-')));
   const userRoot=path.join(folder,'OrdaX','Forge');
   const dataRoot=path.join(userRoot,'data');
   const documentsDirectory=path.join(folder,'Documents');
