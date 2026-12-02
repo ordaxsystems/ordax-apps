@@ -21,13 +21,13 @@ test('public Forge MCP stays within the gateway budget and uses per-repository O
     'repository_file_read','repository_git_status','repository_git_diff',
     'repository_git_log','repository_git_branches','repository_file_write',
     'repository_process_start','repository_process_status','repository_process_logs',
-    'repository_process_list','repository_process_stop','work_claim','work_progress',
+    'repository_process_list','repository_process_stop','work_accept','work_claim','work_progress',
     'work_dependency_set','work_failover_prepare'])
     assert.ok(FORGE_APP_MCP_OPERATIONS.includes(name),'public tool missing '+name);
   const appLocal=['project_rename','project_repository_set','project_observation_set',
     'project_files_list','project_file_read','project_file_write','project_worktree_prepare',
     'project_worktree_review','project_worktree_verify','project_worktree_integrate',
-    'project_command_run','work_accept','repository_observe','project_files_status',
+    'project_command_run','repository_observe','project_files_status',
     'project_development_status','proposals_list'];
   for(const name of appLocal){
     assert.equal(FORGE_APP_MCP_OPERATIONS.includes(name),false,'legacy App-local tool leaked: '+name);
