@@ -31,6 +31,12 @@ python.exe scripts/catalog_batch.py verify --manifest "C:\Catalogo\webp\catalog-
 
 O worker é local e fail-closed: não segue links simbólicos, rejeita saída dentro da origem, recusa checkpoint incompatível e registra imagens corrompidas ou animadas como erros. Um lote com erros termina em estado partial e não é declarado concluído.
 
+## Integração local TONART Telegram
+
+O ponto de entrada operacional fica em `Documents/TONART-Telegram-Import/espelho-telegram/ORDAX-CATALOGO.cmd`. Ele chama o worker canônico deste app, sem copiar a implementação. A origem padrão é `%USERPROFILE%\\Downloads\\telegram-2370335738-images\\<studio>`; os WebP, manifestos e checkpoints ficam em `espelho-telegram/curadoria-local/ordax-catalog/<job-id>/`.
+
+Use `ORDAX-CATALOGO.cmd -Studio "Nome do studio"` para um studio ou `ORDAX-CATALOGO.cmd` para todos. Depois de interrupção, retome com `ORDAX-CATALOGO.cmd -Resume`. Cada studio é um job independente com `missionId` estável e validação de hashes. A rotina não modifica originais, não toca no SQLite de curadoria e não publica no catálogo.
+
 ## Limites atuais
 
 - A conversão manual acontece no navegador; o worker de pasta converte e deduplica no computador. Não há upload automático.
