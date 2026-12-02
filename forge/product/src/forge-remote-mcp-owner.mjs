@@ -115,7 +115,7 @@ const NODE_NATIVE_OPERATIONS=new Set([
   'project_files_status','project_files_list','project_file_read','project_file_write',
   'project_development_status','project_command_run',
   'project_worktree_prepare','project_worktree_review',
-  'project_worktree_verify','project_worktree_integrate'
+  'project_worktree_verify','project_worktree_integrate','work_accept'
 ]);
 // A Node Host without native Owner ports must never advertise the above tools.
 // Even with ports, every read/command/worktree checks the exact physical
