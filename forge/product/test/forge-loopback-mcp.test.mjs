@@ -122,6 +122,13 @@ test('application MCP can create durable synthetic projects without exposing rec
     'forge_autonomous_dialogue_continue','forge_project_observation_set'])
     assert.ok(!tools.includes(name),'App-internal or recursive operation leaked into ChatGPT MCP: '+name);
   assert.ok(FORGE_APP_MCP_OPERATIONS.length<=64,'shared remote catalog must remain within the gateway contract');
+  for(const name of ['forge_project_pages_list','forge_project_page_read',
+    'forge_project_page_revisions','forge_project_page_task_links',
+    'forge_project_page_create','forge_project_page_update',
+    'forge_repository_document_open','forge_repository_document_apply',
+    'forge_repository_document_snapshot','forge_repository_document_save',
+    'forge_work_claim','forge_work_dependency_set','forge_work_failover_prepare'])
+    assert.ok(tools.includes(name),'canonical coordination/document tool missing: '+name);
   assert.ok(tools.length<=64,'runtime capability filtering may only reduce the canonical catalog');
   const created=await rpc(ready.endpoint,ready.token,init.session,call(31,'mission_create',{
     name:'Synthetic autonomy lab',mission:'Exercise durable Task and Run continuity.',
