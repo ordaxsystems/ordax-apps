@@ -38,7 +38,7 @@
         <span class="workspace-modes-caption">Áreas do projeto</span>
         <button id="openOrchestrator" class="workspace-mode workspace-mode-coordinator" type="button" aria-pressed="false" disabled>
           <span class="workspace-mode-symbol" aria-hidden="true">◇</span>
-          <span class="workspace-mode-copy"><strong>Atividade</strong><small id="coordinatorNavProvider">Estado · Forge MCP</small></span>
+          <span class="workspace-mode-copy"><strong>Atividade</strong><small id="coordinatorNavProvider">GPT Web · OrdaX MCP</small></span>
           <span class="workspace-mode-arrow" aria-hidden="true">↗</span>
         </button>
         <button id="openWorks" class="workspace-mode workspace-mode-gpt" type="button" aria-pressed="false" aria-controls="orchestratorWorkRail" aria-expanded="false" disabled>
@@ -209,7 +209,7 @@
           <p id="projectPulseNote">Resumo das tarefas persistidas. O App não inicia execução, análise ou agentes.</p>
           <p id="projectPreflightState" class="project-preflight-state" data-state="idle" role="status" aria-live="polite">Diagnóstico ainda não solicitado. Uma URL GitHub não comprova acesso ao repositório.</p>
           <ul id="projectPreflightActions" class="project-preflight-actions" aria-label="Próximos passos verificados pelo diagnóstico local" hidden></ul>
-          <p id="analysisScopeHint">O diagnóstico lê somente estado local e recibos. Decisões e ações pertencem aos chats GPT conectados ao Forge MCP.</p>
+          <p id="analysisScopeHint">O diagnóstico lê somente estado local e recibos. Decisões e ações são iniciadas pelos chats GPT conectados ao OrdaX MCP e encaminhadas às ferramentas autorizadas do Forge.</p>
         </section>
         </details>
         <div id="orchestrationCapabilitySummary" class="orchestration-capabilities" aria-label="Capacidades disponíveis no Host" hidden>
@@ -234,8 +234,8 @@
               <small id="remoteRepositoryCapabilityNote">A API recebe somente a URL. No desktop, tarefas podem pedir ao ChatGPT para usar a integração GitHub da sessão; isso não comprova que a integração está disponível. Nenhum arquivo local é lido nesta etapa.</small>
             </section>
             <section class="coordinator-analysis-actions" aria-label="Ferramentas do executor GPT">
-              <strong>GPT Web · Forge MCP</strong>
-              <small>Os chats GPT e as tarefas deste projeto usam o mesmo Forge MCP. Pastas e operações continuam restritas aos grants do projeto; nomes digitados não concedem acesso.</small>
+              <strong>GPT Web · OrdaX MCP</strong>
+              <small>Os chats GPT selecionam OrdaX MCP; o catálogo de ferramentas do Forge é disponibilizado nessa mesma sessão. Tasks e estado do projeto continuam sob autoridade do Forge. Pastas e operações continuam restritas aos grants do projeto; nomes digitados não concedem acesso.</small>
               <button id="forjadorMcpCheck" class="mini-secondary" type="button">Verificar seleção no GPT</button>
               <small id="forjadorMcpStatus" role="status" aria-live="polite">Seleção de ferramentas não verificada. Nenhuma execução MCP comprovada nesta conversa.</small>
             </section>
@@ -322,7 +322,7 @@
         <div class="composer-wrap">
           <section id="taskPassiveBoundary" class="coordinator-passive-boundary task-passive-boundary" aria-label="Limite passivo da conversa de trabalho">
             <span class="coordinator-passive-mark" aria-hidden="true">MCP</span>
-            <div><strong>Conversa somente para acompanhamento</strong><p>O GPT conectado executa ferramentas pelo Forge MCP. O App apenas exibe histórico, memória, evidências e estado persistido.</p></div>
+            <div><strong>Conversa somente para acompanhamento</strong><p>O GPT conectado usa OrdaX MCP; as ferramentas do Forge aparecem nessa mesma sessão. O App apenas exibe histórico, memória, evidências e estado persistido.</p></div>
           </section>
           <div id="composerConnection" class="composer-connection" data-state="unverified" role="status" aria-live="polite" hidden aria-hidden="true">
             <span id="composerConnectionText">Verificando a sessão do ChatGPT. O rascunho é salvo localmente.</span>
@@ -647,14 +647,14 @@
         </div>
             </section>
             <section class="app-settings-card" aria-label="Modo GPT único">
-              <span class="app-settings-eyebrow">MODELO ÚNICO</span><h3>GPT Web + Forge MCP</h3>
-              <p>O GPT trabalha nas conversas vinculadas a cada projeto. O Forge MCP controla Tasks, Runs e arquivos autorizados. Não há chaves de IA, modelos alternativos ou cobranças de inferência configuráveis no aplicativo.</p>
-              <p class="diagnostics-hint">A Conta OrdaX autentica o Forge MCP; o login do ChatGPT é separado e usa o próprio navegador do aplicativo.</p>
+              <span class="app-settings-eyebrow">MODELO ÚNICO</span><h3>GPT Web + OrdaX MCP</h3>
+              <p>O GPT trabalha nas conversas vinculadas a cada projeto via OrdaX MCP. O Forge App continua proprietário de Tasks e Runs; Platform mantém receipts remotos e Runtime executa operações locais autorizadas. Não há chaves de IA, modelos alternativos ou cobranças de inferência configuráveis no aplicativo.</p>
+              <p class="diagnostics-hint">A Conta OrdaX autentica o acesso remoto; a sessão ChatGPT é independente e seleciona o app OrdaX MCP. Grants do executor nativo continuam separados.</p>
             </section>
           </section>
           <section id="settingsPanelConnections" class="app-settings-panel" role="tabpanel" aria-labelledby="settingsTabConnections" data-settings-panel="connections" tabindex="0" hidden>
             <div class="app-settings-card"><span class="app-settings-eyebrow">GITHUB</span><h3>Repositórios</h3><p>O endereço do repositório é configurado dentro de cada projeto. A leitura de branches, PRs e verificações depende de uma conexão autorizada pelo Platform; este perfil ainda não a confirma.</p><button id="settingsOpenProject" type="button" class="mini-secondary">Configurar projeto</button></div>
-            <div class="app-settings-card"><span class="app-settings-eyebrow">FERRAMENTAS DO GPT</span><h3>Forge MCP</h3><p>Uma única conexão para projetos, agentes, Tasks, Runs e arquivos das pastas autorizadas. Todas as conversas usam GPT Web e Forge MCP. A seleção visual de um app não concede permissões nem comprova execução.</p><button id="settingsMcpCheck" type="button" class="mini-secondary">Verificar Forge MCP no ChatGPT</button><p id="settingsMcpState" class="settings-connection-state" role="status" aria-live="polite">Seleção do Forge MCP não verificada.</p><p class="diagnostics-hint">Seleção visual não comprova efeito. Task, Run, receipt e evidência local continuam sendo a fonte de verdade.</p></div>
+            <div class="app-settings-card"><span class="app-settings-eyebrow">FERRAMENTAS DO GPT</span><h3>OrdaX MCP</h3><p>Uma única conexão ChatGPT. O catálogo do Forge é projetado nessa sessão; Tasks e dados continuam no Store do Forge, e ações locais exigem os grants próprios do Runtime. A seleção visual de um app não concede permissões nem comprova execução.</p><button id="settingsMcpCheck" type="button" class="mini-secondary">Verificar OrdaX MCP no ChatGPT</button><p id="settingsMcpState" class="settings-connection-state" role="status" aria-live="polite">Seleção do OrdaX MCP não verificada.</p><p class="diagnostics-hint">Seleção visual não comprova efeito. Task, Run, receipt e evidência local continuam sendo a fonte de verdade.</p></div>
             <div class="app-settings-card">
               <span class="app-settings-eyebrow">ARQUIVOS DOS PROJETOS</span><h3>Pastas dos projetos</h3>
               <p>Escolha uma pasta física para cada projeto. Essa seleção é independente da conexão MCP do aplicativo.</p>

@@ -21,8 +21,15 @@ const MAX_ATTESTATION_AGE_MS=120_000;
 const MAX_GRANT_FUTURE_MS=5*60_000;
 const physicalIdentity=folder=>{const stat=fs.statSync(folder,{bigint:true});
   return stat.dev.toString()+':'+stat.ino.toString();};
+const windowsComparable=value=>path.win32.normalize(String(value))
+  // fs.realpathSync.native may return the Win32 extended-length namespace
+  // (\\?\C:\...) while the selected Owner path is an ordinary drive path.
+  // Strip only that representation prefix; do not resolve or bypass reparse checks.
+  .replace(/^\\\\\?\\UNC\\/i,'\\\\')
+  .replace(/^\\\\\?\\/,'')
+  .replace(/[\\/]+$/,'').toLowerCase();
 const same=(a,b)=>process.platform==='win32'
-  ?path.resolve(a).toLowerCase()===path.resolve(b).toLowerCase()
+  ?windowsComparable(a)===windowsComparable(b)
   :path.resolve(a)===path.resolve(b);
 
 export class ForgeRepositoryOwnerReadPort {

@@ -911,9 +911,9 @@ registerUiHandler('ordax:provider:diagnostic', async event => {
   // Read-only provider UI inspection; no API key, chat submission or disk write.
   return worker.inspectDiagnosticReadOnly();
 });
-registerUiHandler('ordax:provider:mcp-selection', async (event,app='forge-mcp') => {
+registerUiHandler('ordax:provider:mcp-selection', async (event,app='ordax-mcp') => {
   requireTrustedSupervisorRenderer(event);
-  if(app!=='forge-mcp')throw Error('provider_mcp_app_invalid');
+  if(app!=='ordax-mcp')throw Error('provider_mcp_app_invalid');
   // UI markers are diagnostic, never proof of a selected tool invocation.
   if(hostBrowserMode)return {state:'unavailable',selectionObserved:false,invocationVerified:false,app};
   return {...await worker.inspectMcpSelectionReadOnly({app}),app};
@@ -1780,7 +1780,7 @@ registerUiHandler('ordax:forge:local-mcp:status',async event=>{
   const productAccount=forgeProductSession.status();
   const remoteGateway=forgeRemoteGateway.status();
   return {...forgeLocalMcp.status(),appTrusted:forgeMcpTrusted.isAppTrusted(),
-    publicEndpoint:'https://forge-mcp.ordax.com.br/mcp',
+    publicEndpoint:'https://mcp.ordax.com.br/mcp',
     productAccount,remoteGateway,
     // A registered native instance is not proof that ChatGPT selected this
     // app or that an external MCP tools/call completed.

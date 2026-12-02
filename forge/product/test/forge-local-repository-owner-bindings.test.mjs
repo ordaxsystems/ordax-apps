@@ -20,7 +20,8 @@ const ISSUER='https://jhfphsjptrpmtnzkpwud.supabase.co/auth/v1';
 const git=(root,...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',timeout:10000,windowsHide:true}).trim();
 
 async function fixture(t){
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'forge-owner-repository-grant-'));
+  // Windows runners may expose RUNNER_TEMP through a junction; production rejects aliases.
+  const dir=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'forge-owner-repository-grant-')));
   const root=path.join(dir,'approved-repository');
   fs.mkdirSync(root);
   git(root,'init','-q');

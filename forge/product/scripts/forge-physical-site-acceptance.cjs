@@ -79,7 +79,7 @@ async function main(){
       else assert.deepEqual(tunnel.scopes,[]);
       // Staging does not borrow Owner secrets or assert a ChatGPT tool receipt.
       // Public Forge gateway exists independently of any local listener/tunnel.
-      assert.equal(tunnel.publicEndpoint,'https://forge-mcp.ordax.com.br/mcp');
+      assert.equal(tunnel.publicEndpoint,'https://mcp.ordax.com.br/mcp');
       assert.equal(typeof tunnel.productAccount?.connected,'boolean');
       assert.equal(typeof tunnel.remoteGateway?.running,'boolean');
       assert.equal(typeof tunnel.remoteGateway?.workers,'number');

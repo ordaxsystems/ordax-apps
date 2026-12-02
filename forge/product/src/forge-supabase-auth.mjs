@@ -39,7 +39,7 @@ function verificationAlgorithm(alg){
 }
 export function forgeSupabaseResourceMetadata(){
   return Object.freeze({
-    resource:'https://forge-mcp.ordax.com.br/mcp',
+    resource:'https://mcp.ordax.com.br/mcp',
     authorization_servers:[FORGE_SUPABASE_ISSUER],
     bearer_methods_supported:['header'],
     scopes_supported:[...FORGE_SUPABASE_SCOPES]

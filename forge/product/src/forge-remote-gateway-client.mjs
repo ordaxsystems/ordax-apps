@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto';
 
-export const FORGE_REMOTE_GATEWAY_ORIGIN='https://forge-mcp.ordax.com.br';
+export const FORGE_REMOTE_GATEWAY_ORIGIN='https://mcp.ordax.com.br';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOOL=/^forge_[a-z0-9_]{2,112}$/;
 const TERMINAL_ERROR='forge_remote_gateway_unavailable';

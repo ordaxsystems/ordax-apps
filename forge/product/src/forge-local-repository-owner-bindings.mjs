@@ -13,7 +13,16 @@ const PROJECT=/^project_[A-Za-z0-9-]{1,100}$/;
 const REPO=/^ordaxsystems\/ordax-[a-z0-9-]{2,101}$/;
 const SHA=/^[a-f0-9]{40}$/;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const same=(a,b)=>process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
+const windowsComparable=value=>path.win32.normalize(String(value))
+  // fs.realpathSync.native may return the Win32 extended-length namespace
+  // (\\?\C:\...) while the selected Owner path is an ordinary drive path.
+  // Strip only that representation prefix; do not resolve or bypass reparse checks.
+  .replace(/^\\\\\?\\UNC\\/i,'\\\\')
+  .replace(/^\\\\\?\\/,'')
+  .replace(/[\\/]+$/,'').toLowerCase();
+const same=(a,b)=>process.platform==='win32'
+  ?windowsComparable(a)===windowsComparable(b)
+  :path.resolve(a)===path.resolve(b);
 const within=(parent,child)=>{
   const relative=path.relative(parent,child);
   return relative===''||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative));

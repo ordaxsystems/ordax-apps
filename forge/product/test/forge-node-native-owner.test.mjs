@@ -42,6 +42,10 @@ function job(toolName,args,n){
 }
 test('Native Node exposes real Owner workspace/file/terminal/Git operations only with existing grants',
   async t=>{
+    assert.equal(FORGE_NODE_REMOTE_MCP_OPERATIONS.includes('work_accept'),false,
+      'Node without native Owner ports cannot advertise verified Task acceptance');
+    assert.equal(FORGE_NODE_NATIVE_REMOTE_MCP_OPERATIONS.includes('work_accept'),true,
+      'native Owner mode may accept only after the existing integration/test receipt contract');
     const folder=await fsp.mkdtemp(path.join(os.tmpdir(),'forge-native-node-owner-'));
     const userRoot=path.join(folder,'OrdaX','Forge');
     const dataRoot=path.join(userRoot,'data');

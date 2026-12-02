@@ -244,9 +244,10 @@ test('dedicated project is atomic, idempotent and hides archived projects withou
       capabilities:{}}});
   assert.ok(init.result);
   await mcp.handle({jsonrpc:'2.0',method:'notifications/initialized'});
-  const statusThroughMcp=await mcp.handle({jsonrpc:'2.0',id:11,method:'tools/call',
-    params:{name:'forge_status',arguments:{}}});
-  assert.ok(statusThroughMcp.result?.structuredContent);
+  const discoveryThroughMcp=await mcp.handle({jsonrpc:'2.0',id:11,method:'tools/call',
+    params:{name:'forge_discover',arguments:{projectId:dedicated.projectId}}});
+  assert.ok(discoveryThroughMcp.result?.structuredContent);
+  assert.equal(discoveryThroughMcp.result.structuredContent.projectId,dedicated.projectId);
   const projectsThroughMcp=await mcp.handle({jsonrpc:'2.0',id:12,method:'tools/call',
     params:{name:'forge_projects_list',arguments:{}}});
   assert.deepEqual(projectsThroughMcp.result.structuredContent.projects.map(p=>p.id),

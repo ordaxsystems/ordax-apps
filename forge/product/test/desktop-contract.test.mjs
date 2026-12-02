@@ -208,7 +208,7 @@ test('desktop package ships only canonical desktop runtime', () => {
   assert.match(main,/await import\('\.\.\/host\/host-browser-server\.mjs'\)/);
   assert.match(main,/createTaskUiHandlers/);
   assert.match(ui,/brandMode'\)\.textContent='WORKSPACE DE DESENVOLVIMENTO'/);
-  assert.match(uiHtml,/GPT Web \+ Forge MCP/);
+  assert.match(uiHtml,/GPT Web \+ OrdaX MCP/);
   assert.equal(pkg.build.productName,PRODUCT_NAME);
   assert.match(ui,/const observer=\$\('\.observer-row'\);/);
   assert.match(ui,/observer\.classList\.add\('hidden'\)/);
@@ -258,7 +258,7 @@ test('application settings remain accessible with no project and own global prov
     assert.equal((html.match(new RegExp(`data-settings-panel="${section}"`,'g'))||[]).length,1);
   }
   assert.doesNotMatch(html,/id="labSupervisorKeySettings"|id="labSupervisorKeyInput"|id="labSupervisorKeyTest"/);
-  assert.match(html,/GPT Web \+ Forge MCP/);
+  assert.match(html,/GPT Web \+ OrdaX MCP/);
   assert.match(html,/id="backgroundModePanel"[^>]*hidden/);
   assert.match(html,/id="settingsOpenChatGptLogin"/);
   assert.match(html,/id="settingsOpenProject"/);
@@ -880,7 +880,7 @@ test('GPT-only settings omit external-model credentials and preserve connection 
   const html=fs.readFileSync(path.join(root,'desktop','ui.html'),'utf8');
   const main=fs.readFileSync(path.join(root,'desktop','main.mjs'),'utf8');
   const host=fs.readFileSync(path.join(root,'host','host-application.mjs'),'utf8');
-  assert.match(html,/GPT Web \+ Forge MCP/);
+  assert.match(html,/GPT Web \+ OrdaX MCP/);
   assert.doesNotMatch(html,/id="labSupervisorKeyInput"|id="chatgptPlanConnect"/);
   assert.doesNotMatch(main,/createGroqCoordinatorConversation|createGroqSupervisorPlanner|testGroqApiKey/);
   assert.doesNotMatch(host,/createHostGroqCredential|createChatGPTPlanConnection|const coordinator=null/);
@@ -1132,7 +1132,8 @@ test('GPT intelligence is external to the passive App and Forge MCP owns project
   assert.doesNotMatch(main,/createOrchestratorKernel\(\{[\s\S]{0,1600}\bprovider\s*:/);
   assert.doesNotMatch(main,/ownerDispatch/);
   assert.doesNotMatch(main,/const mcpApp='forge-mcp'|async function runTask\(|ordax:tasks:send/);
-  assert.doesNotMatch(orchestratorUI,/Conecte e selecione OrdaX MCP|forjador_send|proposal_send/);
+  assert.match(orchestratorUI,/Conecte e selecione OrdaX MCP/);
+  assert.doesNotMatch(orchestratorUI,/forjador_send|proposal_send/);
   assert.doesNotMatch(main,/GROQ_API_KEY|createGroqCoordinatorConversation|supervisor:key:save/);
   assert.doesNotMatch(host,/GROQ_API_KEY|api\.groq\.com|createChatGPTPlanConnection/);
   assert.doesNotMatch(uiHtml,/labSupervisorKeySettings|chatgptPlanSettings|capabilityGroq/);

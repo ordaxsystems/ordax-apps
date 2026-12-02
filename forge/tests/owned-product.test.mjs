@@ -74,7 +74,7 @@ test('start defaults to the Node host while explicit Electron retains its isolat
   assert.doesNotMatch(worker,/persist:ordax-gratis-chatgpt|ORDAX_CHATGPT_PARTITION/);
 });
 
-test('owned product keeps GPT Web observational and Forge MCP as the sole tool authority', () => {
+test('owned product keeps GPT Web observational and Forge local tool authority App-owned', () => {
   const main=read('product/desktop/main.mjs');
   const worker=read('product/desktop/embedded-worker.mjs');
   const contract=read('product/src/forge-contract.mjs');
@@ -83,7 +83,8 @@ test('owned product keeps GPT Web observational and Forge MCP as the sole tool a
   assert.match(worker,/provider_send_disabled_for_passive_app/);
   assert.match(main,/new EmbeddedChatWorker\(\{id:'primary',allowSend:false\}\)/);
   assert.match(main,/createForgeLoopbackMcp/);
-  assert.match(main,/FORGE_APP_MCP_OPERATIONS/);
+  assert.match(main,/allowedOperations:\(\)=>dedicatedForgeMcpOperations\(store,allowedOperations/);
+  assert.match(main,/repositoryReadPortAvailable:Boolean\(orchestratorService\.repositoryReadPort\)/);
   assert.doesNotMatch(main,/coordinator:null|createGroqCoordinatorConversation|createGroqSupervisorPlanner/);
   assert.doesNotMatch(main,/GROQ_API_KEY|api\.groq\.com/);
   assert.doesNotMatch(main,/const mcpApp='forge-mcp'|async function runTask\(|ownerDispatch|ordax:tasks:send|store\.beginProviderRun\(taskId, prompt|finishRun\(/);

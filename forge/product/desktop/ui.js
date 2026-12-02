@@ -976,12 +976,12 @@ function friendlyError(error) {
     orchestrator_provider_not_submitted: 'A mensagem não chegou ao ChatGPT. Corrija a sessão e envie novamente; nenhum reenvio automático foi feito.',
     provider_health_observation_timeout: 'Não foi possível confirmar o estado da sessão do ChatGPT. Nenhuma mensagem foi enviada; tente novamente quando a sessão estiver disponível.',
     provider_navigation_timeout: 'A navegação do ChatGPT não foi confirmada. O rascunho foi preservado; confira o painel antes de qualquer nova tentativa.',
-    provider_mcp_app_unavailable: 'O Forge MCP não apareceu na busca de apps do ChatGPT. Confira a conexão do app nesta conta, sem repetir envios. O rascunho foi preservado.',
-    provider_mcp_search_result_unavailable: 'O ChatGPT não confirmou o token autorizado do Forge MCP após a seleção. Verifique o app no painel GPT. Nenhuma mensagem foi enviada.',
-    provider_mcp_token_unverified: 'O ChatGPT exibiu um nome de app, mas o token do Forge MCP não pôde ser verificado. Confira a conexão; nada foi enviado.',
-    provider_mcp_search_option_unhittable: 'O Forge MCP foi encontrado, mas seu controle não pôde ser selecionado com segurança. Verifique o painel GPT antes de tentar novamente.',
-    provider_mcp_search_ambiguous: 'Há mais de um resultado compatível na seleção do Forge MCP. Escolha o app oficial no ChatGPT; nenhum envio foi feito.',
-    provider_mcp_selection_required: 'Selecione o Forge MCP oficial nesta conversa do ChatGPT. O rascunho foi preservado e nada foi enviado.',
+    provider_mcp_app_unavailable: 'O OrdaX MCP não apareceu na busca de apps do ChatGPT. Confira a conexão do app nesta conta, sem repetir envios. O rascunho foi preservado.',
+    provider_mcp_search_result_unavailable: 'O ChatGPT não confirmou o token autorizado do OrdaX MCP após a seleção. Verifique o app no painel GPT. Nenhuma mensagem foi enviada.',
+    provider_mcp_token_unverified: 'O ChatGPT exibiu um nome de app, mas o token do OrdaX MCP não pôde ser verificado. Confira a conexão; nada foi enviado.',
+    provider_mcp_search_option_unhittable: 'O OrdaX MCP foi encontrado, mas seu controle não pôde ser selecionado com segurança. Verifique o painel GPT antes de tentar novamente.',
+    provider_mcp_search_ambiguous: 'Há mais de um resultado compatível na seleção do OrdaX MCP. Escolha o app oficial no ChatGPT; nenhum envio foi feito.',
+    provider_mcp_selection_required: 'Selecione o OrdaX MCP oficial nesta conversa do ChatGPT. O rascunho foi preservado e nada foi enviado.',
     provider_send_unconfirmed: 'Não foi possível confirmar a entrega ao ChatGPT. Confira a conversa antes de tentar novamente; não houve reenvio automático.',
     chatgpt_authentication_in_progress: 'Conclua o login antes de enviar.',
     composer_not_found: 'O campo de mensagem do ChatGPT ainda não está pronto.',
@@ -2095,9 +2095,9 @@ const mcpCheckButtons=['forjadorMcpCheck','settingsMcpCheck']
   .map(id=>document.getElementById(id)).filter(Boolean);
 const mcpStatusLabels=['forjadorMcpStatus','settingsMcpState']
   .map(id=>document.getElementById(id)).filter(Boolean);
-function mcpStatusText(state,app='forge-mcp'){
-  const name='Forge MCP';
-  const mention='@forge-mcp';
+function mcpStatusText(state,app='ordax-mcp'){
+  const name='OrdaX MCP';
+  const mention='@ordax-mcp';
   const messages={
     selection_visible:name+' marcado no compositor do GPT. Ainda não há recibo de execução; a seleção precisa ser verificada a cada mensagem.',
     mention_requested:'A mensagem incluiu '+mention+', mas texto não confirma seleção, autorização nem execução de ferramentas.',
@@ -2107,8 +2107,8 @@ function mcpStatusText(state,app='forge-mcp'){
   };
   return messages[state]||messages.unavailable;
 }
-function displayMcpSelectionState(rawState,app='forge-mcp'){
-  const state=app==='forge-mcp'&&['selection_visible','mention_requested','name_visible_unverified','not_observed','unavailable']
+function displayMcpSelectionState(rawState,app='ordax-mcp'){
+  const state=app==='ordax-mcp'&&['selection_visible','mention_requested','name_visible_unverified','not_observed','unavailable']
     .includes(rawState)?rawState:'unavailable';
   for(const label of mcpStatusLabels){
     label.textContent=mcpStatusText(state,app);
@@ -2116,15 +2116,15 @@ function displayMcpSelectionState(rawState,app='forge-mcp'){
   }
 }
 window.ordax?.onProviderMcpObserved?.(observation=>
-  displayMcpSelectionState(observation?.state,observation?.app||'forge-mcp'));
+  displayMcpSelectionState(observation?.state,observation?.app||'ordax-mcp'));
 async function inspectMcpForForjador(){
   for(const button of mcpCheckButtons)button.disabled=true;
-  for(const label of mcpStatusLabels)label.textContent='Observando somente Forge MCP no compositor do GPT…';
+  for(const label of mcpStatusLabels)label.textContent='Observando somente OrdaX MCP no compositor do GPT…';
   try{
-    const result=await window.ordax?.providerMcpSelection?.('forge-mcp');
-    displayMcpSelectionState(result?.state,'forge-mcp');
+    const result=await window.ordax?.providerMcpSelection?.('ordax-mcp');
+    displayMcpSelectionState(result?.state,'ordax-mcp');
   }catch{
-    displayMcpSelectionState('unavailable','forge-mcp');
+    displayMcpSelectionState('unavailable','ordax-mcp');
   }finally{for(const button of mcpCheckButtons)button.disabled=false;}
 }
 for(const button of mcpCheckButtons)button.addEventListener('click',inspectMcpForForjador);

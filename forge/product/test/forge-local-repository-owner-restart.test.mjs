@@ -23,7 +23,8 @@ function checkout(root,repository){
   git(root,'remote','add','origin','https://github.com/'+repository+'.git');
 }
 test('local Owner root becomes a real Forge MCP read port only after the Owner restarts',async t=>{
-  const folder=await fsp.mkdtemp(path.join(os.tmpdir(),'forge-native-repo-restart-'));
+  // Windows runners may expose RUNNER_TEMP through a junction; production rejects aliases.
+  const folder=fs.realpathSync.native(await fsp.mkdtemp(path.join(os.tmpdir(),'forge-native-repo-restart-')));
   const userRoot=path.join(folder,'OrdaX','Forge');
   const dataRoot=path.join(userRoot,'data');
   const documentsDirectory=path.join(folder,'Documents');
@@ -38,6 +39,8 @@ test('local Owner root becomes a real Forge MCP read port only after the Owner r
     }}));
   git(catalog,'add','.');
   git(catalog,'commit','-qm','canonical manifest fixture');
+  // The production catalog reads the tracked origin/main object, not HEAD or the working tree.
+  git(catalog,'update-ref','refs/remotes/origin/main','HEAD');
   checkout(local,REPO);
   fs.writeFileSync(path.join(local,'README.md'),'physical Forge Owner root\n');
   git(local,'add','README.md');git(local,'commit','-qm','Owner checkout fixture');

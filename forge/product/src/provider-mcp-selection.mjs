@@ -1,15 +1,15 @@
 import {mentionWasRequested} from './provider-mcp-mention.mjs';
 
 export const PROVIDER_MCP_APPS=Object.freeze({
-  'forge-mcp':Object.freeze({
-    key:'forge-mcp',
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a',
-    mentionName:'forge-mcp',displayName:'forge mcp',promptLinkLabel:'$forge-mcp',
-    mentionSearchQuery:'@Forge MCP'
+  'ordax-mcp':Object.freeze({
+    key:'ordax-mcp',
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6',
+    mentionName:'ordax-mcp',displayName:'ordax mcp',promptLinkLabel:'$ordax-mcp',
+    mentionSearchQuery:'@Ordax mcp'
   })
 });
 
-export function providerMcpAppSpec(app='forge-mcp') {
+export function providerMcpAppSpec(app='ordax-mcp') {
   const spec=PROVIDER_MCP_APPS[app];
   if(!spec)throw new Error('provider_mcp_app_invalid');
   return spec;
@@ -31,7 +31,7 @@ export function classifyProviderMcpMentionFailure({
 
 // A literal @ mention is not the connected ChatGPT app. Never dispatch a
 // tool-dependent task without the exact selected, visible app in this composer.
-export function requireSelectedMcpForPrompt(prompt,selection,{requiresMcp=false,app='forge-mcp'}={}) {
+export function requireSelectedMcpForPrompt(prompt,selection,{requiresMcp=false,app='ordax-mcp'}={}) {
   if(!requiresMcp&&!mentionWasRequested(prompt,app))return false;
   if(selection?.state!=='selection_visible'||selection?.selectionObserved!==true)
     throw new Error('provider_mcp_selection_required');
@@ -60,8 +60,8 @@ export function requiresMcpForProjectPrompt(prompt,{projectContinuation=false}={
 // Self-contained because this function is stringified into the provider DOM.
 export function inspectProviderMcpComposerSelection(composer,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a',
-    mentionName:'forge-mcp',displayName:'forge mcp',promptLinkLabel:'$forge-mcp'
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6',
+    mentionName:'ordax-mcp',displayName:'ordax mcp',promptLinkLabel:'$ordax-mcp'
   };
   if(!composer)return {composerPresent:false};
   if(typeof composer.querySelectorAll!=='function')return {composerPresent:true};
@@ -87,7 +87,7 @@ export function inspectProviderMcpComposerSelection(composer,spec=null) {
 export function isStandaloneMcpSelection(draft,selection,spec=null) {
   if(selection?.state!=='selection_visible'||selection?.selectionObserved!==true)return false;
   const expected=spec&&typeof spec==='object'?spec:{
-    mentionName:'forge-mcp',displayName:'forge mcp'
+    mentionName:'ordax-mcp',displayName:'ordax mcp'
   };
   const text=String(draft||'').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
   const withoutAt=text.startsWith('@')?text.slice(1):text;
@@ -126,10 +126,10 @@ export function activateProviderMcpAddContextTrigger(doc,composer) {
 
 // Match exactly one requested installed app in the OPEN provider menu by the
 // canonical provider app ID. Display metadata may lag a rename, but another
-// app ID is never accepted as Forge MCP.
+// app ID, including the retired Forge MCP app, is never accepted as OrdaX MCP.
 export function prepareProviderMcpMentionSearch(doc,composer,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    mentionSearchQuery:'@Forge MCP'
+    mentionSearchQuery:'@Ordax mcp'
   };
   if(!doc||!composer||typeof composer.closest!=='function'||
      typeof composer.focus!=='function')return {ready:false};
@@ -158,7 +158,7 @@ export function prepareProviderMcpMentionSearch(doc,composer,spec=null) {
 
 export function inspectProviderMcpMentionOption(doc,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a'
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6'
   };
   if(!doc||typeof doc.querySelectorAll!=='function')return {optionCount:0,selectable:false};
   const wanted=String(expected.providerAppId||'');
@@ -183,7 +183,7 @@ export function inspectProviderMcpMentionOption(doc,spec=null) {
 
 export function activateProviderMcpMentionOption(doc,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a'
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6'
   };
   if(!doc||typeof doc.querySelectorAll!=='function')return {activated:false,optionCount:0};
   const wanted=String(expected.providerAppId||'');
@@ -212,7 +212,7 @@ export function activateProviderMcpMentionOption(doc,spec=null) {
 
 export function inspectProviderMcpPickerOption(doc,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a'
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6'
   };
   if(!doc||typeof doc.querySelectorAll!=='function')return {optionCount:0,selectable:false};
   const menu=doc.querySelector?.('button[data-composer-navigation-target="add-context"][aria-expanded="true"]');
@@ -239,7 +239,7 @@ export function inspectProviderMcpPickerOption(doc,spec=null) {
 
 export function activateProviderMcpPickerOption(doc,spec=null) {
   const expected=spec&&typeof spec==='object'?spec:{
-    providerAppId:'asdk_app_6af8d30d21388191a9673484150a8b4a'
+    providerAppId:'asdk_app_6ad82c252584819192ac71cf3389e4a6'
   };
   if(!doc||typeof doc.querySelectorAll!=='function')return {activated:false,optionCount:0};
   const menu=doc.querySelector?.('button[data-composer-navigation-target="add-context"][aria-expanded="true"]');
@@ -292,11 +292,11 @@ export function classifyProviderMcpSelection(raw) {
   });
   if(raw.exactSelectedControl===true) return Object.freeze({
     state:'selection_visible',selectionObserved:true,invocationVerified:false,
-    integration:raw.selectedIntegration==='forge'?'forge':null
+    integration:raw.selectedIntegration==='ordax'?'ordax':null
   });
   if(raw.exactNamedControl===true) return Object.freeze({
     state:'name_visible_unverified',selectionObserved:false,invocationVerified:false,
-    integration:raw.namedIntegration==='forge'?'forge':null
+    integration:raw.namedIntegration==='ordax'?'ordax':null
   });
   return Object.freeze({
     state:'not_observed',selectionObserved:false,invocationVerified:false

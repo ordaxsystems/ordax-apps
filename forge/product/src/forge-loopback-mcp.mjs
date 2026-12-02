@@ -8,26 +8,33 @@ export const FORGE_APP_MCP_SCOPE='forge_app';
 // operations in the contract. Project bootstrapping has one external authority:
 // mission_create. project_create/project_quick_create/project_auto_title remain
 // App-internal storage/UI mechanics, not overlapping MCP entrypoints.
-const APP_MCP_EXCLUDED=new Set([
+const APP_MCP_INTERNAL_EXCLUDED=new Set([
   'project_create','project_quick_create','project_auto_title',
-  // Rename is App-local historical project metadata, not an external MCP
-  // administration action. Dedicated OrdaX OS is fixed to one project.
-  'project_rename',
-  // Historical single-repository binding is App-local metadata. The
-  // dedicated OrdaX OS product derives repo scope from the OS ownership
-  // contract and Runtime authorization, not a model-provided URL.
-  'project_repository_set',
-  // Project observation is only an intent flag today: there is no external
-  // observation executor to authorize. Keep it in the owner App IPC, not in
-  // the bounded public GPT MCP catalog. work_accept uses the reclaimed slot.
-  'project_observation_set',
-  // Legacy autonomous-dialogue rows are readable only inside the passive App.
-  // GPT coordination uses Task claims/progress/memory instead.
+  'project_rename','project_repository_set','project_observation_set',
   'autonomous_dialogue_status'
 ]);
-export const FORGE_APP_MCP_OPERATIONS=Object.freeze(ORCHESTRATOR_TOOLS
-  .map(tool=>tool.operation).filter(op=>!APP_MCP_EXCLUDED.has(op)));
-export const FORGE_LOCAL_MCP_OPERATIONS=Object.freeze(FORGE_APP_MCP_OPERATIONS
+// Native App implementations remain in the shared ORCHESTRATOR_TOOLS contract.
+// The remote ChatGPT projection omits old one-root terminal/filesystem and
+// status projections. It retains work_accept for ordinary single-workspace
+// projects; dedicated OrdaX OS policy filters it until multi-repo acceptance
+// receipts are owned by the per-repository integration ports. Node/Electron
+// hosts derive their native subset from FORGE_INTERNAL_APP_MCP_OPERATIONS.
+const APP_MCP_REMOTE_EXCLUDED=new Set([
+  'status','project_files_list','project_file_read','project_file_write',
+  'project_worktree_prepare','project_worktree_review',
+  'project_worktree_verify','project_worktree_integrate',
+  'project_command_run','repository_observe',
+  'project_files_status','project_development_status','proposals_list'
+]);
+export const FORGE_INTERNAL_APP_MCP_OPERATIONS=Object.freeze(ORCHESTRATOR_TOOLS
+  .map(tool=>tool.operation).filter(op=>!APP_MCP_INTERNAL_EXCLUDED.has(op)));
+export const FORGE_APP_MCP_OPERATIONS=Object.freeze(FORGE_INTERNAL_APP_MCP_OPERATIONS
+  .filter(op=>!APP_MCP_REMOTE_EXCLUDED.has(op)));
+// Local App-owned MCP listeners are not published through the Platform
+// gateway, so they retain the full single-project tools and native UI surface.
+// Their project grants and per-operation Owner checks remain mandatory.
+export const FORGE_APP_LOOPBACK_MCP_OPERATIONS=FORGE_INTERNAL_APP_MCP_OPERATIONS;
+export const FORGE_LOCAL_MCP_OPERATIONS=Object.freeze(FORGE_INTERNAL_APP_MCP_OPERATIONS
   .filter(op=>op!=='mission_create'));
 const MAX_REQUEST_BYTES=180_000;
 const MAX_RESPONSE_BYTES=450_000;
@@ -205,7 +212,7 @@ export function createForgeLoopbackMcp({createMcp,authorizeProject,
         newSessionId=randomUUID();
         session=createMcp({projectId:grant.projectId===FORGE_APP_MCP_SCOPE?null:grant.projectId,
           allowedOperations:grant.projectId===FORGE_APP_MCP_SCOPE
-            ?FORGE_APP_MCP_OPERATIONS
+            ?FORGE_APP_LOOPBACK_MCP_OPERATIONS
             :FORGE_LOCAL_MCP_OPERATIONS.filter(op=>op!=='projects_list')});
       }else{
         if(typeof sessionId!=='string'||!SESSION.test(sessionId))

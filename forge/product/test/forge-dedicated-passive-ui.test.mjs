@@ -87,8 +87,8 @@ test('dedicated MCP rejects old one-root Git, terminal and file operations befor
     assert.equal(discovered.limitations.externalFilesystem,
       'forge_repository_owner_port_and_grant_required');
     assert.equal(discovered.workspace.projectFileReadAvailable,false);
-    assert.doesNotMatch(JSON.stringify(discovered.protocol),/perform physical operations using separate authorized OrdaX MCP/i);
-    assert.match(JSON.stringify(discovered.protocol),/Forge MCP.*per-repository|per-repository Forge MCP/i);
+    assert.doesNotMatch(JSON.stringify(discovered.protocol),/separate public Forge MCP|separate authorized OrdaX MCP/i);
+    assert.match(JSON.stringify(discovered.protocol),/native Runtime executor.*per-repository Owner grant/i);
     const advertised=dedicatedForgeMcpOperations(store,FORGE_APP_MCP_OPERATIONS);
     for(const operation of ['project_file_read','project_file_write',
       'project_worktree_prepare','project_worktree_integrate','project_command_run',
