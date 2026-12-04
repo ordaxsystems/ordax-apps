@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -83,6 +85,29 @@ def compatibility(app_id: str) -> dict:
 
 
 class CatalogInventoryTests(unittest.TestCase):
+    def test_cli_json_and_tsv_outputs_are_both_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apps, migrations = root / "apps", root / "migrations"
+            migrations.mkdir()
+            write_json(apps / "alpha" / "app.json", manifest("alpha"))
+            write_json(apps / "alpha" / "compatibility.json", compatibility("alpha"))
+            base = [
+                sys.executable, str(MODULE_PATH),
+                "--apps-root", str(apps),
+                "--migrations-root", str(migrations),
+            ]
+            json_result = subprocess.run(
+                [*base, "--format", "json"], capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(json_result.returncode, 0, json_result.stderr)
+            self.assertEqual([row["appId"] for row in json.loads(json_result.stdout)], ["alpha"])
+            tsv_result = subprocess.run(
+                [*base, "--format", "tsv"], capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(tsv_result.returncode, 0, tsv_result.stderr)
+            self.assertEqual(tsv_result.stdout.splitlines()[0].split("	")[0], "alpha")
+
     def test_discovers_local_and_migration_compatibility_without_allowlist(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
