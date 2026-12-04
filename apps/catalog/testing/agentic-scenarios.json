@@ -1,0 +1,49 @@
+{
+  "schema": "ordax-apps.agentic-test-scenarios/1",
+  "appId": "catalog",
+  "appVersion": "0.1.0",
+  "scenarios": [
+    {
+      "id": "catalog-empty-state",
+      "goal": "Verificar estado vazio e controles nomeados",
+      "steps": [
+        {
+          "control": "catalog-results",
+          "action": "inspect"
+        }
+      ],
+      "success": [
+        "estado vazio é comunicado",
+        "processamento local é identificado"
+      ]
+    },
+    {
+      "id": "catalog-batch-validation",
+      "goal": "Validar lote e manifesto sem executar upload",
+      "steps": [
+        {
+          "control": "catalog-studio",
+          "action": "set-text",
+          "value": "Studio Teste"
+        },
+        {
+          "control": "catalog-file-drop",
+          "action": "select-fixture-image"
+        },
+        {
+          "control": "catalog-process",
+          "action": "activate"
+        },
+        {
+          "control": "catalog-export",
+          "action": "activate"
+        }
+      ],
+      "success": [
+        "imagem convertida para WebP",
+        "manifesto contém hash SHA-256",
+        "nenhum upload automático"
+      ]
+    }
+  ]
+}

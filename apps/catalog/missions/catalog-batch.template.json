@@ -1,0 +1,22 @@
+{
+  "schema": "ordax.long-mission/1",
+  "objective": "Process a local catalog image folder into WebP, a hash-verified manifest and an atomic resumable checkpoint.",
+  "scope": "Local filesystem only. No network, Telegram, Drive, R2, publication or installation.",
+  "completion_criteria": [
+    "Every supported source image is converted or explicitly recorded as an error",
+    "Duplicate source hashes are represented once in the manifest",
+    "Manifest and WebP output hashes verify",
+    "Checkpoint status is completed with zero errors"
+  ],
+  "steps": [
+    {
+      "id": "catalog-batch",
+      "title": "Convert and catalog local images",
+      "completion_criteria": [
+        "batch worker completed",
+        "manifest verification passed",
+        "checkpoint is resumable"
+      ]
+    }
+  ]
+}

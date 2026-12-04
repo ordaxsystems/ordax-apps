@@ -1,0 +1,16 @@
+{
+  "schema": "ordax.application-action-provider-manifest/1",
+  "appId": "catalog",
+  "appVersion": "0.1.0",
+  "authority": "none",
+  "execution": "unavailable",
+  "providers": [
+    {
+      "kind": "first-party-native",
+      "adapterId": "catalog-native",
+      "revision": "1",
+      "module": "actions/providers/catalog-native.mjs",
+      "sha256": "7be470b959f17422e24efd4018f05b5ab0c09f9cc04a6774444c2601fc5ebd24"
+    }
+  ]
+}

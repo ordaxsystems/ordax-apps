@@ -1,0 +1,100 @@
+{
+  "schema": "ordax.app-intelligence-manifest/1",
+  "appId": "catalog",
+  "appVersion": "0.1.0",
+  "authority": "none",
+  "execution": "declarative-only",
+  "instructions": [
+    "Use OrdaX Catálogo para converter imagens locais em WebP, validar metadados e exportar um manifesto de catálogo.",
+    "O processamento manual ocorre localmente no navegador; nenhuma imagem é enviada automaticamente. Para pastas grandes, use scripts/catalog_batch.py e scripts/catalog-mission.ps1 por missão supervisionada OrdaX MCP, com checkpoint e retomada."
+  ],
+  "intents": [
+    {
+      "id": "catalog.process-images",
+      "description": "Preparar um lote de imagens locais para catálogo, convertendo para WebP e gerando manifesto.",
+      "effect": "write",
+      "confirmation": "explicit",
+      "parameters": [
+        {
+          "name": "files",
+          "type": "string",
+          "required": true,
+          "description": "Arquivos de imagem selecionados pelo usuário."
+        }
+      ],
+      "examples": [
+        "Prepare estas imagens para o catálogo.",
+        "Converta este lote para WebP e gere o manifesto."
+      ]
+    },
+    {
+      "id": "catalog.export-manifest",
+      "description": "Exportar o manifesto do lote processado.",
+      "effect": "read",
+      "confirmation": "none",
+      "parameters": [],
+      "examples": [
+        "Exporte o manifesto do catálogo."
+      ]
+    },
+    {
+      "id": "catalog.review",
+      "description": "Revisar os itens, hashes e resumo de um manifesto local de catálogo.",
+      "effect": "read",
+      "confirmation": "none",
+      "parameters": [],
+      "examples": [
+        "Revise o catálogo local.",
+        "Mostre o resumo do lote processado."
+      ]
+    },
+    {
+      "id": "catalog.prepare-batch-plan",
+      "description": "Preparar e exportar um plano para processar uma pasta local pelo OrdaX MCP. O plano não inicia processos nem envia arquivos.",
+      "effect": "write",
+      "confirmation": "explicit",
+      "parameters": [
+        {
+          "name": "source",
+          "type": "string",
+          "required": true,
+          "description": "Caminho absoluto da pasta local de origem."
+        },
+        {
+          "name": "output",
+          "type": "string",
+          "required": true,
+          "description": "Caminho absoluto da pasta de saída, fora da origem."
+        },
+        {
+          "name": "studio",
+          "type": "string",
+          "required": true,
+          "description": "Nome do studio ou coleção."
+        },
+        {
+          "name": "job_id",
+          "type": "string",
+          "required": true,
+          "description": "ID estável para checkpoint e retomada."
+        },
+        {
+          "name": "quality",
+          "type": "number",
+          "required": false,
+          "description": "Qualidade WebP entre 50 e 100."
+        },
+        {
+          "name": "resume",
+          "type": "boolean",
+          "required": false,
+          "description": "Retomar checkpoint existente com o mesmo missionId e jobId."
+        }
+      ],
+      "examples": [
+        "Prepare um plano OrdaX MCP para converter a pasta local deste studio.",
+        "Gere um plano recuperável para retomar o lote do catálogo."
+      ]
+    }
+  ]
+}
