@@ -27,6 +27,15 @@ class PlatformOwnerMvpTests(unittest.TestCase):
                 expected[app_id] = plan
         return expected
 
+    def test_catalog_is_an_unsigned_source_candidate_not_a_production_installation(self):
+        report = audit_mvp_minimum(ROOT, minimum_candidates=13)
+        row = next(item for item in report["apps"] if item["app_id"] == "catalog")
+        self.assertEqual(row["source_state"], "canonical-source")
+        self.assertEqual(row["minimum_entry_status"], "unsigned-store-catalog-input")
+        self.assertFalse(row["production_installable"])
+        self.assertEqual(report["summary"]["verified_public_store_installations"], 0)
+        self.assertEqual(report["summary"]["production_releases_verified"], 0)
+
     def test_platform_owned_apps_have_explicit_fail_closed_source_provenance(self):
         report = audit_workspace(ROOT)
         blocked = [row for row in report["apps"]

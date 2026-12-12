@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OrdaX Catálogo — Teste local</title></head>
+<body style="margin:0;padding:24px;background:#eef1f7">
+<div id="app" style="max-width:1200px;margin:0 auto"></div>
+<script type="module">
+  try {
+    const { componentRuntime } = await import("../src/runtime.mjs");
+    window.catalogMount = await componentRuntime.mount({ root: document.querySelector("#app") });
+    document.documentElement.dataset.catalogMount = "ready";
+  } catch (error) {
+    document.querySelector("#app").textContent = "CATALOG_TEST_ERROR: " + (error?.stack ?? error);
+    document.documentElement.dataset.catalogMount = "failed";
+    console.error(error);
+  }
+</script>
+</body>
+</html>

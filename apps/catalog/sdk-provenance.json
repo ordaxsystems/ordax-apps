@@ -1,0 +1,17 @@
+{
+  "$schema": "ordax.catalog-sdk-contract-provenance/1",
+  "sdk_bundle_version": "1.21.0",
+  "source_repository": "ordaxsystems/ordax-os",
+  "source_commit": "5ef654236da1f2d343e3e33cd46bb747d52bc24c",
+  "source_bundle": "sdk/app-sdk-v1/bundle.json",
+  "contracts": [
+    {
+      "name": "component-runtime",
+      "source_path": "system/contracts/component-runtime.mjs",
+      "git_blob_sha": "32dcacae6962b48e17b0abac0d64355aca1cecd5",
+      "target": "apps/catalog/src/sdk/contracts/component-runtime.mjs"
+    }
+  ],
+  "authority": "none",
+  "distribution_activation_allowed": false
+}

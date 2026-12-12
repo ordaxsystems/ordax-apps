@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OrdaX Catálogo — Teste local</title></head>
+<body style="margin:0;padding:24px;background:#eef1f7">
+<div id="app" style="max-width:1200px;margin:0 auto"></div>
+<pre id="test-results" aria-live="polite">BROWSER_SMOKE=RUNNING</pre>
+<script type="module">
+  const results = document.querySelector("#test-results");
+  const check = (condition, message) => { if (!condition) throw new Error(message); };
+  const waitFor = async (predicate, label) => {
+    for (let i = 0; i < 160; i += 1) {
+      if (predicate()) return;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error("Timed out: " + label);
+  };
+  try {
+    const { componentRuntime } = await import("../src/runtime.mjs");
+    const mount = await componentRuntime.mount({ root: document.querySelector("#app") });
+    window.catalogMount = mount;
+    document.documentElement.dataset.catalogMount = "ready";
+    check(document.querySelector(".catalog-app"), "component did not mount");
+    check(document.querySelector('[data-testid="catalog-process"]'), "process button missing");
+    results.textContent = "BROWSER_SMOKE_STEP=mount PASS";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 2; canvas.height = 2;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#3879d9"; context.fillRect(0, 0, 2, 2);
+    const sourceBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    check(sourceBlob && sourceBlob.type === "image/png", "could not create PNG fixture");
+    const file = new File([sourceBlob], "tiny-fixture.png", { type: "image/png" });
+    const selectFile = () => {
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      const input = document.querySelector('input[type="file"]');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    document.querySelector("#catalog-studio").value = "Browser Smoke";
+    selectFile();
+    document.querySelector('[data-testid="catalog-process"]').click();
+    await waitFor(() => document.querySelector(".catalog-status").textContent.includes("Lote concluído"), "first conversion");
+    const card = document.querySelector('[data-testid="catalog-entry"]');
+    check(document.querySelectorAll('[data-testid="catalog-entry"]').length === 1, "expected one catalog entry");
+    const webp = await fetch(card.querySelector("img").src).then((response) => response.blob());
+    check(webp.type === "image/webp" && webp.size > 0, "WebP output invalid");
+    check(card.querySelector("code").textContent.length >= 20, "SHA-256 preview missing");
+    check(/1 convertidos, 0 duplicados ignorados, 0 falhas/.test(document.querySelector(".catalog-status").textContent), "conversion summary incorrect");
+    results.textContent += "\nBROWSER_SMOKE_STEP=webp-conversion PASS";
+
+    selectFile();
+    document.querySelector('[data-testid="catalog-process"]').click();
+    await waitFor(() => document.querySelector(".catalog-status").textContent.includes("duplicados ignorados"), "duplicate detection");
+    check(document.querySelectorAll('[data-testid="catalog-entry"]').length === 1, "duplicate image was added");
+    check(/0 convertidos, 1 duplicados ignorados, 0 falhas/.test(document.querySelector(".catalog-status").textContent), "duplicate summary incorrect");
+    results.textContent += "\nBROWSER_SMOKE_STEP=deduplication PASS";
+
+    document.addEventListener("click", (event) => {
+      const anchor = event.target.closest("a.catalog-download");
+      if (!anchor) return;
+      window.catalogLastDownload = { filename: anchor.getAttribute("download"), href: anchor.href };
+      event.preventDefault();
+    }, true);
+    document.querySelector('[data-testid="catalog-export"]').click();
+    check(document.querySelector(".catalog-status").textContent === "Manifesto exportado com 1 item.", "manifest export status incorrect");
+    check(/\.json$/.test(window.catalogLastDownload?.filename ?? ""), "manifest filename missing");
+    check(/^blob:/.test(window.catalogLastDownload?.href ?? ""), "manifest download URL missing");
+    results.textContent += "\nBROWSER_SMOKE_STEP=manifest-export PASS";
+
+    document.querySelector("#catalog-batch-source").value = "C:\\Catalog\\input";
+    document.querySelector("#catalog-batch-output").value = "C:\\Catalog\\output";
+    document.querySelector("#catalog-batch-job").value = "browser-smoke-001";
+    document.querySelector('[data-testid="catalog-batch-plan"]').click();
+    check(document.querySelector(".catalog-status").textContent.includes("Plano de missão exportado"), "batch plan export status incorrect");
+    const firstPlanBlob = await fetch(window.catalogLastDownload.href).then((response) => response.blob());
+    const firstPlan = JSON.parse(await firstPlanBlob.text());
+    check(firstPlan.schema === "ordax.catalog-batch-plan/1", "batch plan schema incorrect");
+    check(firstPlan.source === "C:\\Catalog\\input" && firstPlan.output === "C:\\Catalog\\output", "batch paths incorrect");
+    check(firstPlan.worker === "scripts/catalog-mission.ps1", "batch worker path missing");
+    check(firstPlan.mission.steps[0].id === "catalog-batch", "mission step id incorrect");
+    check(firstPlan.resume === false && firstPlan.environment.ORDAX_CATALOG_RESUME === "false", "new mission should not resume");
+    check(window.catalogLastDownload.filename === "catalog-browser-smoke-001.mission.json", "mission plan filename incorrect");
+    results.textContent += "\nBROWSER_SMOKE_STEP=mission-plan-create PASS";
+
+    document.querySelector("#catalog-batch-resume").checked = true;
+    document.querySelector('[data-testid="catalog-batch-plan"]').click();
+    const resumePlanBlob = await fetch(window.catalogLastDownload.href).then((response) => response.blob());
+    const resumePlan = JSON.parse(await resumePlanBlob.text());
+    check(resumePlan.resume === true && resumePlan.environment.ORDAX_CATALOG_RESUME === "true", "resume flag was not preserved");
+    check(resumePlan.missionId === firstPlan.missionId && resumePlan.jobId === firstPlan.jobId, "resume plan must keep stable mission and job ids");
+    results.textContent += "\nBROWSER_SMOKE_STEP=mission-plan-resume PASS";
+
+    document.querySelector('[data-testid="catalog-clear"]').click();
+    check(document.querySelectorAll('[data-testid="catalog-entry"]').length === 0, "clear did not reset entries");
+    check(!document.querySelector("#catalog-studio").disabled, "studio input did not unlock");
+    check(document.querySelector(".catalog-empty"), "empty state missing after clear");
+    mount.destroy();
+    check(document.querySelector("#app").children.length === 0, "destroy did not clear root");
+    check(!document.querySelector('link[data-ordax-component-style="catalog"]'), "destroy did not release styles");
+    results.textContent += "\nBROWSER_SMOKE_STEP=clear-and-destroy PASS\nBROWSER_SMOKE=PASS steps=7 errors=0";
+    document.documentElement.dataset.catalogSmoke = "pass";
+  } catch (error) {
+    results.textContent += "\nBROWSER_SMOKE=FAIL " + (error?.stack ?? error);
+    document.documentElement.dataset.catalogSmoke = "fail";
+    console.error(error);
+  }
+</script>
+</body>
+</html>

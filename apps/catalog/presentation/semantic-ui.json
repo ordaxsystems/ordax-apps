@@ -1,0 +1,43 @@
+{
+  "schema": "ordax-apps.ui-semantic-map/1",
+  "appId": "catalog",
+  "appVersion": "0.1.0",
+  "controls": [
+    {
+      "id": "catalog-studio",
+      "role": "textbox",
+      "label": "Nome do studio ou coleção",
+      "interaction": "text"
+    },
+    {
+      "id": "catalog-file-drop",
+      "role": "group",
+      "label": "Adicionar imagens ao lote",
+      "interaction": "file-select"
+    },
+    {
+      "id": "catalog-process",
+      "role": "button",
+      "label": "Processar lote",
+      "interaction": "activate"
+    },
+    {
+      "id": "catalog-export",
+      "role": "button",
+      "label": "Exportar manifesto",
+      "interaction": "activate"
+    },
+    {
+      "id": "catalog-clear",
+      "role": "button",
+      "label": "Limpar lote",
+      "interaction": "activate"
+    },
+    {
+      "id": "catalog-results",
+      "role": "region",
+      "label": "Arquivos preparados",
+      "interaction": "read"
+    }
+  ]
+}

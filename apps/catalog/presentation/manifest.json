@@ -1,0 +1,16 @@
+{
+  "schema": "ordax.app-presentation-manifest/1",
+  "appId": "catalog",
+  "appVersion": "0.1.0",
+  "authority": "none",
+  "sourceLocale": "pt-BR",
+  "description": "Prepare imagens locais para catálogo, converta em WebP e exporte um manifesto verificável.",
+  "monogram": "CT",
+  "singleton": true,
+  "translations": {
+    "en-US": {
+      "title": "Catalog",
+      "description": "Prepare local images for a catalog, convert to WebP, and export a verifiable manifest."
+    }
+  }
+}
