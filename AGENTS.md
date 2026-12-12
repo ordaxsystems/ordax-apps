@@ -10,7 +10,7 @@ Este repo é **producer de aplicativos**, não compositor do sistema. A regra tr
 - `ordax-os` consome os artefatos/catálogo quando uma revisão deve entrar no produto Native; não copiar app source para o OS.
 - `ordax-surface` apresenta catálogo/estado/ações por ports; não importa implementação de apps.
 - Desktop e Creator não integram apps diretamente quando a composição OrdaX/OS já é a dependência direta.
-- Mudança compatível em um app/Forge termina neste owner; não abrir PR em OS/Surface/Desktop só para sincronizar SHA.
+- Mudança compatível em app pertencente a Apps termina neste owner; o produto Forge é exceção com source/CI próprios em ordaxsystems/forge.
 - Só criar adoção cross-repo quando um contrato/artefato novo for realmente necessário.
 
 ## Retomada de apps, Aura e MCP — não reiniciar missão histórica (04/11/2026)
@@ -48,7 +48,7 @@ separado do Orchestrator abaixo.
 
 ## Prioridade canônica do Forge MCP e Forge App — 22/11/2026
 
-**LEIA PRIMEIRO — decisão superveniente Owner:** o [roadmap canônico único](https://github.com/ordaxsystems/ordax-os/blob/main/docs/forge/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md) inicia com a seção **“Direção vigente — Forge MCP independente, multichat e App passivo (22/11/2026)”**. O [índice Forge local](forge/docs/README.md) é apenas roteador. Essa decisão prevalece sobre passagens antigas de 06–21/11/2026 conflitantes, incluindo textos que deixavam Core/Electron coordenar/operar projetos ou exigiam OrdaX MCP para execução física como estado final.
+**LEIA PRIMEIRO — decisão superveniente Owner:** o [roadmap canônico único](https://github.com/ordaxsystems/ordax-os/blob/main/docs/forge/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md) inicia com a seção **“Direção vigente — Forge MCP independente, multichat e App passivo (22/11/2026)”**. A arquitetura e o source do Forge agora pertencem a [ordaxsystems/forge](https://github.com/ordaxsystems/forge); consulte [ARCHITECTURE.md](https://github.com/ordaxsystems/forge/blob/main/docs/ARCHITECTURE.md) e [CUTOVER.md](https://github.com/ordaxsystems/forge/blob/main/docs/CUTOVER.md). Essa decisão prevalece sobre passagens antigas de 06–21/11/2026 conflitantes, incluindo textos que deixavam Core/Electron coordenar/operar projetos ou exigiam OrdaX MCP para execução física como estado final.
 
 **Arquitetura-alvo:** GPT decide e solicita → **Forge MCP** gerencia Tasks, claims, instâncias observadas, progresso, memória, execução física autorizada, recibos, eventos e reconciliação → o **Forge App/Core persiste e lê o SQLite único e exibe o estado**. O App não despacha GPT, não executa arquivos/terminal/processos de projeto, não inicia Runs/Tasks nem decide continuidade. A migração desse legado ainda precisa de prova; uma UI passiva ou engine=passive-app não certifica todo o Core.
 
@@ -62,7 +62,7 @@ separado do Orchestrator abaixo.
 
 ## Projeto OrdaX Orchestrator — handoff para agentes
 
-Se a tarefa alterar o `forge`, comece pelo [plano único Forge V3](forge/docs/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md) e pelo [índice documental](forge/docs/README.md); consulte contratos/código/SQLite e testes ligados à mudança, sem leitura integral ou planos paralelos. O antigo [contrato Groq/instância única](forge/docs/ORCHESTRATOR-CANONICAL-PRODUCT.md), os roteiros Project-First/M0–M7 e o CODEX-HANDOFF antigo são **evidências arquivadas**. Executar primeiro, testar proporcionalmente e preservar alterações paralelas no checkout Windows. Workspace é resolvido pelo Forge local com seleção Owner; não inventar grant por prompt nem criar shell irrestrito. Nunca copiar projetos privados antigos para Documents, excluir dados físicos, fazer push/merge ou reinstalar sem os gates/autorizações pertinentes. Runtime/Platform externos permanecem owners de seus próprios recursos, não do broker local do Forge.
+Se a tarefa alterar o produto Forge, trabalhe exclusivamente no repositório ordaxsystems/forge; leia AGENTS.md, docs/ARCHITECTURE.md e docs/CUTOVER.md desse owner. Este repositório Apps não mantém cópia de Forge App/Core ou Forge Git, nem CI de Forge. Não reintroduzir código ou workflows duplicados aqui. Preservar os gates de Owner, grants, recibos e os limites de Runtime/Platform; não copiar projetos privados, excluir dados físicos, fazer push/merge ou reinstalar sem os gates/autorizações pertinentes.
 
 ## Leitura proporcional ao impacto
 

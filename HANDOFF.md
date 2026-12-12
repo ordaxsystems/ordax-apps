@@ -1,6 +1,6 @@
 # OrdaX Apps — handoff histórico e roteador de domínio
 
-> **STATUS: REFERÊNCIA HISTÓRICA / NÃO É CURRENT-STATE.** Para qualquer trabalho novo, comece em [AGENTS.md](AGENTS.md), no source/manifest/migration do domínio afetado e, para Forge, no único SSOT vigente [forge/docs/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md](forge/docs/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md). As seções datadas abaixo preservam decisões e provas anteriores; não use seus SHAs, versões, prioridades ou “próximos passos” como instrução operacional sem conferir o estado atual.
+> **STATUS: REFERÊNCIA HISTÓRICA / NÃO É CURRENT-STATE.** Para trabalho novo no Forge, consulte [ARCHITECTURE.md](https://github.com/ordaxsystems/forge/blob/main/docs/ARCHITECTURE.md) e [CUTOVER.md](https://github.com/ordaxsystems/forge/blob/main/docs/CUTOVER.md) no owner independente. As seções datadas abaixo preservam decisões e provas anteriores; não use SHAs, versões, prioridades ou próximos passos sem conferir o estado atual.
 
 ## Forge / Orchestrator — direção vigente desde 2026-11-06
 
@@ -10,7 +10,7 @@ O Forge é GPT-first: pedido natural → o próprio GPT executor usa o MCP autor
 
 A arquitetura final é **missão vinculada a projeto e workspace autorizado**, acompanhando snapshots/diffs/Git/testes via owners canônicos e usando provedores quando necessário. Pela prioridade revisada pelo proprietário em 2026-10-22, a primeira etapa é projeto → URL GitHub remota → conversa persistente pela API existente → tarefa pelo executor ChatGPT existente. Groq recebe somente a URL, sem conteúdo do repositório; o GPT deve usar uma integração GitHub realmente disponível e parar se faltar acesso. Workspace local, watcher e serviço headless ficam para fases posteriores. Nada disso está concluído integralmente.
 
-**Para Codex e implementadores:** começar em [`forge/CODEX-HANDOFF.md`](forge/CODEX-HANDOFF.md); seguir [RFC](forge/docs/PROJECT-FIRST-ARCHITECTURE.md) e [plano M0–M7](forge/docs/PROJECT-FIRST-IMPLEMENTATION-PLAN.md) como arquitetura de destino. Owner Apps para produto, Runtime para ações locais futuras, Platform para MCP/grants e conectores, OS para Intelligence/contratos; sem duplicação. PR #268 foi mesclada em main. Este bloco atualiza somente a prioridade do Orchestrator, sem alterar os handoffs históricos de Studio/Notes.
+**Para trabalho novo no Forge:** o source foi extraído para [ordaxsystems/forge](https://github.com/ordaxsystems/forge); use [ARCHITECTURE.md](https://github.com/ordaxsystems/forge/blob/main/docs/ARCHITECTURE.md) e [CUTOVER.md](https://github.com/ordaxsystems/forge/blob/main/docs/CUTOVER.md). Os links relativos antigos deste handoff são apenas referências históricas preservadas no Git.
 
 ---
 

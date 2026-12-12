@@ -10,13 +10,11 @@ A [entrada canônica da documentação transversal](https://github.com/ordaxsyst
 - Alterações cross-repo devem atualizar a autoridade primária e somente os links/consumidores afetados, sem sincronização artificial de versões, rebuilds ou PRs.
 
 
-## Forge — direção canônica vigente
+## Forge — owner independente
 
-O Forge é o fluxo ativo de execução GPT-first em `ordax-apps`. A autoridade de arquitetura, continuidade e E2E é **somente** [`forge/docs/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md`](forge/docs/FORGE-GPT-FIRST-ADMINISTRADOR-ROADMAP.md), junto do source, SQLite e testes atuais.
+O produto Forge (Forge App/Core, Forge MCP, Forge Git, edições, Pages e Canvas) tem source e CI canônicos em [ordaxsystems/forge](https://github.com/ordaxsystems/forge). A arquitetura vigente está em [ARCHITECTURE.md](https://github.com/ordaxsystems/forge/blob/main/docs/ARCHITECTURE.md) e a migração/ownership em [CUTOVER.md](https://github.com/ordaxsystems/forge/blob/main/docs/CUTOVER.md).
 
-Fluxo esperado: pedido natural do usuário → **o próprio GPT executor** usa o MCP autorizado da sessão → arquivos e recibos verificáveis no workspace → Forge acompanha e exibe preview → Administrador opcional revisa/coordena. Resposta textual, HTML copiado por outro agente, plugin apenas selecionado ou ação MCP executada fora da sessão do GPT não provam o E2E.
-
-Os documentos anteriores de Orchestrator “instância única/Groq obrigatório”, Project-First M0–M7, handoffs antigos e provas datadas são **históricos**. Eles não devem ser usados como instrução operacional quando divergirem do roadmap GPT-first, do `AGENTS.md`, do source ou do estado verificável atual. Groq é opcional; não criar outro banco, MCP, fila, instalador ou SSOT.
+ordax-apps não mantém cópia executável, workflow de build nem release do Forge. O histórico anterior permanece recuperável no Git; alterações do produto Forge devem ocorrer somente no repositório independente. Apps continuam owners de seus próprios aplicativos e contratos.
 
 ## Como Apps entra no OrdaX
 
