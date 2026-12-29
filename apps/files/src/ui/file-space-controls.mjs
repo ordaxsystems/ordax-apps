@@ -25,10 +25,10 @@ const FILE_WINDOW_SELECTOR = '[data-window-id="files"]';
 const FILE_EXTENSION_SELECTOR = '[data-app-extension="file-space"]';
 const MAX_NAVIGATION_HISTORY = 64;
 const LOCATIONS = Object.freeze([
-  Object.freeze({ messageId: "files.location.mySpace", path: "/" }),
-  Object.freeze({ messageId: "files.location.documents", path: "/Documentos" }),
-  Object.freeze({ messageId: "files.location.pictures", path: "/Imagens" }),
-  Object.freeze({ messageId: "files.location.downloads", path: "/Downloads" }),
+  Object.freeze({ messageId: "files.location.mySpace", icon: "home", path: "/" }),
+  Object.freeze({ messageId: "files.location.documents", icon: "documents", path: "/Documentos" }),
+  Object.freeze({ messageId: "files.location.pictures", icon: "pictures", path: "/Imagens" }),
+  Object.freeze({ messageId: "files.location.downloads", icon: "downloads", path: "/Downloads" }),
 ]);
 
 function node(documentObject, tag, className, text) {
@@ -36,6 +36,35 @@ function node(documentObject, tag, className, text) {
   if (className) element.className = className;
   if (text !== undefined) element.textContent = text;
   return element;
+}
+
+// The same line drawings as the rest of the system.
+const ICONS = Object.freeze({
+  home: "m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5",
+  recent: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3.2 2",
+  trash: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13",
+  documents: "M6 3.5h9L18.5 7v13.5H6zM9 10h6M9 13.5h6M9 17h3.5",
+  pictures: "M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 17l5-4.5 3.5 3 3-2.5 4.5 4",
+  downloads: "M12 4v11m-5-4.5 5 5 5-5M5 20h14",
+  directory: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z",
+  file: "M6 3.5h8.5L18 7v13.5H6zM14.5 3.5V7H18",
+  back: "M19 12H5m6-6-6 6 6 6",
+  forward: "M5 12h14m-6-6 6 6-6 6",
+  up: "M12 19V5m-6 6 6-6 6 6",
+  refresh: "M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4.2h-4.2",
+});
+const SVG = "http://www.w3.org/2000/svg";
+
+function icon(documentObject, name) {
+  const drawing = documentObject.createElementNS(SVG, "svg");
+  drawing.setAttribute("viewBox", "0 0 24 24");
+  drawing.setAttribute("aria-hidden", "true");
+  drawing.setAttribute("class", "ordax-files-icon");
+  drawing.setAttribute("data-kind", name);
+  const line = documentObject.createElementNS(SVG, "path");
+  line.setAttribute("d", ICONS[name]);
+  drawing.append(line);
+  return drawing;
 }
 
 function joinPath(path, name) {
@@ -303,7 +332,7 @@ export function mountFileSpaceControls(
       && snapshot.selection.identity.value === identity.value
         ? snapshot.selection
         : null;
-    if (savedSelection?.start !== null && savedSelection?.end !== null) {
+    if (savedSelection && savedSelection.start !== null && savedSelection.end !== null) {
       const length = target.value.length;
       target.setSelectionRange(
         Math.min(savedSelection.start, length),
@@ -319,8 +348,6 @@ export function mountFileSpaceControls(
   };
 
   const renderLocations = (container) => {
-    const heading = node(documentObject, "p", "ordax-files-section-label", t("files.location.section"));
-    container.append(heading);
     LOCATIONS.forEach((location, index) => {
       const button = node(
         documentObject,
@@ -329,6 +356,7 @@ export function mountFileSpaceControls(
         t(location.messageId),
       );
       button.type = "button";
+      button.prepend(icon(documentObject, location.icon));
       button.dataset.fileOpenPath = location.path;
       const active = Boolean(
         !recentMode && !trashMode && listing && locationIsActive(listing.path, location.path),
@@ -346,6 +374,7 @@ export function mountFileSpaceControls(
             t("files.location.recents"),
           );
           recent.type = "button";
+          recent.prepend(icon(documentObject, "recent"));
           recent.dataset.fileOpenRecent = "";
           recent.dataset.active = String(recentMode);
           recent.setAttribute("aria-current", recentMode ? "page" : "false");
@@ -358,6 +387,7 @@ export function mountFileSpaceControls(
           t("files.location.trash"),
         );
         trash.type = "button";
+        trash.prepend(icon(documentObject, "trash"));
         trash.dataset.fileOpenTrash = "";
         trash.dataset.active = String(trashMode);
         trash.setAttribute("aria-current", trashMode ? "page" : "false");
@@ -365,13 +395,14 @@ export function mountFileSpaceControls(
       }
     });
 
-    if (projectPort) {
+    if (projectSnapshot?.projects.length) {
       container.append(
         node(documentObject, "p", "ordax-files-section-label", t("files.location.projects")),
       );
       for (const project of projectSnapshot?.projects ?? []) {
         const button = node(documentObject, "button", "ordax-files-location", project.name);
         button.type = "button";
+        button.prepend(icon(documentObject, "directory"));
         button.dataset.fileOpenProject = project.id;
         button.title = project.path;
         const active = Boolean(!recentMode && !trashMode && listing?.path === project.path);
@@ -746,7 +777,7 @@ export function mountFileSpaceControls(
   };
 
   const renderEntries = (container) => {
-    const list = node(documentObject, "div", "ordax-files-list");
+    const list = node(documentObject, "div", "ordax-files-list ordax-files-grid");
     list.setAttribute("aria-label", t("files.folder.items.aria"));
     const header = node(documentObject, "div", "ordax-files-list-header");
     header.append(
@@ -792,7 +823,7 @@ export function mountFileSpaceControls(
     for (const entry of entries) {
       const path = joinPath(listing.path, entry.name);
       const selected = selectedPath === path;
-      const row = node(documentObject, "button", "ordax-file-row");
+      const row = node(documentObject, "button", "ordax-file-row ordax-file-tile");
       row.type = "button";
       row.dataset.fileSelectPath = path;
       row.dataset.kind = entry.kind;
@@ -809,23 +840,12 @@ export function mountFileSpaceControls(
         }),
       );
 
-      const nameCell = node(documentObject, "span", "ordax-file-name");
-      const icon = node(documentObject, "span", "ordax-file-icon");
-      icon.dataset.kind = entry.kind;
-      icon.setAttribute("aria-hidden", "true");
-      nameCell.append(icon, node(documentObject, "span", "", entry.name));
-
       row.append(
-        nameCell,
-        node(
-          documentObject,
-          "span",
-          "ordax-file-meta",
-          entry.kind === "directory" ? t("files.kind.folder") : t("files.kind.file"),
-        ),
-        node(documentObject, "span", "ordax-file-meta", entry.kind === "directory" ? "—" : formatSize(entry.size)),
-        node(documentObject, "span", "ordax-file-meta", formatModifiedAt(entry.modifiedAt, locale())),
+        icon(documentObject, entry.kind === "directory" ? "directory" : "file"),
+        node(documentObject, "span", "ordax-file-tile-name", entry.name),
+        node(documentObject, "small", "ordax-file-meta", entry.kind === "directory" ? "" : formatSize(entry.size)),
       );
+      row.title = `${entry.name} · ${formatModifiedAt(entry.modifiedAt, locale())}`;
       list.append(row);
     }
     container.append(list);
@@ -1077,10 +1097,7 @@ export function mountFileSpaceControls(
       );
 
       const nameCell = node(documentObject, "span", "ordax-file-name");
-      const icon = node(documentObject, "span", "ordax-file-icon");
-      icon.dataset.kind = "file";
-      icon.setAttribute("aria-hidden", "true");
-      nameCell.append(icon, node(documentObject, "span", "", entry.name));
+      nameCell.append(icon(documentObject, "file" === "directory" ? "directory" : "file"), node(documentObject, "span", "", entry.name));
       row.append(
         nameCell,
         node(documentObject, "span", "ordax-file-meta", t("files.kind.file")),
@@ -1249,10 +1266,7 @@ export function mountFileSpaceControls(
       );
 
       const nameCell = node(documentObject, "span", "ordax-file-name");
-      const icon = node(documentObject, "span", "ordax-file-icon");
-      icon.dataset.kind = entry.kind;
-      icon.setAttribute("aria-hidden", "true");
-      nameCell.append(icon, node(documentObject, "span", "", entry.name));
+      nameCell.append(icon(documentObject, entry.kind === "directory" ? "directory" : "file"), node(documentObject, "span", "", entry.name));
       row.append(
         nameCell,
         node(
@@ -1318,13 +1332,11 @@ export function mountFileSpaceControls(
     const title = node(documentObject, "div", "ordax-files-breadcrumb");
     title.append(node(documentObject, "strong", "", t("files.location.trash")));
     const actions = node(documentObject, "div", "ordax-files-actions");
-    const refresh = node(
-      documentObject,
-      "button",
-      "ordax-files-action",
-      pending ? t("files.action.refreshing") : t("files.action.refresh"),
-    );
+    const refresh = node(documentObject, "button", "ordax-files-icon-button");
     refresh.type = "button";
+    refresh.append(icon(documentObject, "refresh"));
+    refresh.title = pending ? t("files.action.refreshing") : t("files.action.refresh");
+    refresh.setAttribute("aria-label", refresh.title);
     refresh.dataset.fileTrashRefresh = "";
     refresh.disabled = pending;
     actions.append(refresh);
@@ -1631,22 +1643,25 @@ export function mountFileSpaceControls(
     const toolbar = node(documentObject, "header", "ordax-files-toolbar");
     const navigation = node(documentObject, "div", "ordax-files-navigation");
 
-    const back = node(documentObject, "button", "ordax-files-nav-action", "←");
+    const back = node(documentObject, "button", "ordax-files-icon-button");
     back.type = "button";
+    back.append(icon(documentObject, "back"));
     back.dataset.fileHistoryBack = "";
     back.setAttribute("aria-label", t("files.nav.back"));
     back.title = t("files.nav.back");
     back.disabled = pending || !canGoBack();
 
-    const forward = node(documentObject, "button", "ordax-files-nav-action", "→");
+    const forward = node(documentObject, "button", "ordax-files-icon-button");
     forward.type = "button";
+    forward.append(icon(documentObject, "forward"));
     forward.dataset.fileHistoryForward = "";
     forward.setAttribute("aria-label", t("files.nav.forward"));
     forward.title = t("files.nav.forward");
     forward.disabled = pending || !canGoForward();
 
-    const up = node(documentObject, "button", "ordax-files-nav-action", "↑");
+    const up = node(documentObject, "button", "ordax-files-icon-button");
     up.type = "button";
+    up.append(icon(documentObject, "up"));
     up.dataset.fileHistoryUp = "";
     up.setAttribute("aria-label", t("files.nav.up"));
     up.title = t("files.nav.up");
@@ -1679,13 +1694,11 @@ export function mountFileSpaceControls(
     }
 
     const actions = node(documentObject, "div", "ordax-files-actions");
-    const refresh = node(
-      documentObject,
-      "button",
-      "ordax-files-action",
-      pending ? t("files.action.refreshing") : t("files.action.refresh"),
-    );
+    const refresh = node(documentObject, "button", "ordax-files-icon-button");
     refresh.type = "button";
+    refresh.append(icon(documentObject, "refresh"));
+    refresh.title = pending ? t("files.action.refreshing") : t("files.action.refresh");
+    refresh.setAttribute("aria-label", refresh.title);
     refresh.dataset.fileRefresh = "";
     refresh.disabled = pending;
 
@@ -1720,7 +1733,10 @@ export function mountFileSpaceControls(
     create.type = "button";
     create.dataset.fileCreateToggle = "";
     create.disabled = pending || !listing;
-    actions.append(refresh, importFile, addProject);
+    navigation.append(refresh);
+    actions.append(importFile);
+    // Offered where it can be done, not as a dead button everywhere else.
+    if (projectPort && !addProject.disabled) actions.append(addProject);
     const currentProject = projectSnapshot?.projects.find((project) => project.path === listing?.path);
     if (currentProject) {
       if (currentProject.lastFilePath) {
@@ -1813,14 +1829,6 @@ export function mountFileSpaceControls(
     renderEntries(content);
     renderSelectionDetails(content);
     renderTextPreview(content);
-    content.append(
-      node(
-        documentObject,
-        "p",
-        "ordax-files-boundary",
-        t("files.boundary.userSpace"),
-      ),
-    );
 
     view.append(locations, content);
     slot.append(view);

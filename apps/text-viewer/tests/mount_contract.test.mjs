@@ -18,7 +18,7 @@ class Node {
   set innerHTML(value) {
     if (this.tagName !== "section") throw new Error("unexpected DOM HTML write");
     this.targets.clear();
-    for (const name of ["title", "path", "content"]) {
+    for (const name of ["path", "content"]) {
       if (!value.includes("data-" + name)) throw new Error("missing required UI binding");
       this.targets.set(name, new Node(name === "content" ? "pre" : "span", this.ownerDocument));
     }
@@ -121,7 +121,6 @@ function view(root) {
   const section = root.children[0];
   assert.equal(section.className, "ordax-text-viewer");
   return {
-    title: section.querySelector("[data-title]"),
     path: section.querySelector("[data-path]"),
     content: section.querySelector("[data-content]"),
   };
@@ -137,14 +136,12 @@ test("readTextFile uses only File Space and keeps literal text after locale swit
   const component = await componentRuntime.mount({root, ...ports});
   assert.deepEqual(ports.listeners(), {activation: 1, localization: 1});
   assert.equal(document.head.children.length, 1);
-  assert.equal(view(root).title.textContent, "Visualizador de Texto");
   ports.activate("/Documentos/relatorio.txt");
   await Promise.resolve();
   assert.deepEqual(reads, ["/Documentos/relatorio.txt"]);
-  assert.equal(view(root).path.textContent, "/Documentos/relatorio.txt");
+  assert.equal(view(root).path.title, "/Documentos/relatorio.txt");
   assert.equal(view(root).content.textContent, "<script>not executable text</script>");
   ports.switchLocale("en-US");
-  assert.equal(view(root).title.textContent, "Text Viewer");
   assert.equal(view(root).content.textContent, "<script>not executable text</script>");
   component.destroy();
   component.destroy();
@@ -161,7 +158,7 @@ test("latest activation wins even if an earlier read resolves last", async () =>
   const component = await componentRuntime.mount({root, ...ports});
   ports.activate("/antigo.txt");
   ports.activate("/novo.txt");
-  assert.equal(view(root).path.textContent, "/novo.txt");
+  assert.equal(view(root).path.title, "/novo.txt");
   assert.equal(view(root).content.textContent, "Carregando…");
   ports.switchLocale("en-US");
   assert.equal(view(root).content.textContent, "Loading…");
@@ -169,7 +166,7 @@ test("latest activation wins even if an earlier read resolves last", async () =>
   await Promise.resolve();
   first.resolve({path: "/antigo.txt", text: "ANTIGO"});
   await Promise.resolve();
-  assert.equal(view(root).path.textContent, "/novo.txt");
+  assert.equal(view(root).path.title, "/novo.txt");
   assert.equal(view(root).content.textContent, "NOVO");
   component.destroy();
 });
@@ -198,7 +195,7 @@ test("File Space path mismatch or malformed text never renders untrusted content
   const component = await componentRuntime.mount({root, ...ports});
   ports.activate("/esperado.txt");
   await Promise.resolve();
-  assert.equal(view(root).path.textContent, "/esperado.txt");
+  assert.equal(view(root).path.title, "/esperado.txt");
   assert.equal(view(root).content.textContent, "Não foi possível abrir este arquivo de texto.");
   ports.switchLocale("en-US");
   assert.equal(view(root).content.textContent, "This text file could not be opened.");

@@ -15,73 +15,14 @@
   box-sizing: border-box;
 }
 
-.ordax-calculator__display {
-  min-height: 132px;
-  padding: 18px;
-  display: grid;
-  gap: 12px;
-  align-content: end;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: 18px;
-  background: color-mix(in srgb, currentColor 5%, transparent);
-}
+.ordax-calculator__display { display: grid; min-height: 7rem; align-content: end; gap: .5rem; padding: .5rem .75rem; }
+.ordax-calculator__input { width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ordax-muted); font: inherit; font-size: 1.125rem; text-align: right; }
+.ordax-calculator__result { min-height: 1.25em; overflow-wrap: anywhere; font-size: clamp(2rem, 8vw, 3.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; text-align: right; }
+.ordax-calculator__result[data-state="error"] { font-size: 1rem; letter-spacing: 0; }
 
-.ordax-calculator__input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  padding: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  text-align: right;
-}
-
-.ordax-calculator__result {
-  min-height: 1.25em;
-  overflow-wrap: anywhere;
-  font-size: clamp(1.65rem, 7vw, 2.5rem);
-  font-weight: 650;
-  line-height: 1.1;
-  text-align: right;
-}
-
-.ordax-calculator__result[data-state="error"] {
-  font-size: 1rem;
-}
-
-.ordax-calculator__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.ordax-calculator__grid button {
-  min-height: 54px;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, currentColor 6%, transparent);
-  color: inherit;
-  font: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.ordax-calculator__grid button:hover {
-  background: color-mix(in srgb, currentColor 11%, transparent);
-}
-
-.ordax-calculator__grid button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.ordax-calculator__grid button[data-kind="operator"],
-.ordax-calculator__grid button[data-kind="equals"] {
-  font-weight: 700;
-}
-
-.ordax-calculator__grid button[data-kind="equals"] {
-  border-width: 2px;
-}
+.ordax-calculator__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.ordax-calculator__key { min-height: 3.25rem; padding: 0; border: 0; border-radius: var(--ordax-radius-lg); background: var(--ordax-subtle-bg); color: inherit; font: inherit; font-size: 1.125rem; cursor: pointer; }
+.ordax-calculator__key:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.ordax-calculator__key:focus-visible { outline: 2px solid var(--ordax-focus); outline-offset: 2px; }
+.ordax-calculator__key[data-kind="operator"] { color: var(--ordax-accent); font-weight: 600; }
+.ordax-calculator__key[data-kind="equals"] { background: var(--ordax-button-bg); color: var(--ordax-button-text); font-weight: 600; }

@@ -1,1 +1,16 @@
-.ordax-image-viewer{height:100%;min-height:360px;padding:18px;display:grid;grid-template-rows:auto 1fr;gap:12px;font:inherit;color:inherit}.ordax-image-viewer header{display:flex;gap:16px;align-items:center;justify-content:space-between;min-width:0}.ordax-image-viewer__identity{display:grid;gap:4px;min-width:0}.ordax-image-viewer__identity span{opacity:.7;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ordax-image-viewer__controls{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ordax-image-viewer button{min-height:36px;min-width:36px;padding:0 10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;background:transparent;color:inherit;font:inherit}.ordax-image-viewer button:disabled{opacity:.35}.ordax-image-viewer main{position:relative;min-height:0;display:grid;place-items:center;overflow:auto;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 3%,transparent)}.ordax-image-viewer main p{opacity:.66}.ordax-image-viewer img{display:block;transform-origin:center center}.ordax-image-viewer img[data-mode="fit"]{max-width:100%;max-height:100%;object-fit:contain}.ordax-image-viewer img[data-mode="zoom"]{max-width:none;max-height:none;width:auto;height:auto}@media(max-width:620px){.ordax-image-viewer header{align-items:flex-start;flex-direction:column}.ordax-image-viewer__controls{justify-content:flex-start}}
+/* The frame already names the app: here, only the file and what it can do. */
+.ordax-image-viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; color: var(--ordax-text); font: inherit; }
+.ordax-image-viewer header { display: flex; min-width: 0; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem 0 1.5rem; }
+.ordax-image-viewer [data-path] { overflow: hidden; font-size: 1.125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ordax-image-viewer__identity { min-width: 0; }
+.ordax-image-viewer__identity > span { display: block; }
+.ordax-image-viewer__controls { display: flex; flex: none; }
+.ordax-image-viewer .ordax-viewer-icon { min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem; border: 0; border-radius: 1.25rem; background: none; color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
+.ordax-image-viewer .ordax-viewer-icon:hover:not(:disabled) { background: color-mix(in srgb, currentColor 11%, transparent); }
+.ordax-image-viewer .ordax-viewer-icon:focus-visible { outline: 2px solid var(--ordax-focus); }
+.ordax-image-viewer .ordax-viewer-icon:disabled { opacity: .38; cursor: default; }
+.ordax-image-viewer main { position: relative; display: grid; min-height: 0; place-items: center; overflow: auto; }
+.ordax-image-viewer main p { color: var(--ordax-muted); }
+.ordax-image-viewer img { display: block; transform-origin: center; }
+.ordax-image-viewer img[data-mode="fit"] { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ordax-image-viewer img[data-mode="zoom"] { width: auto; max-width: none; height: auto; max-height: none; }

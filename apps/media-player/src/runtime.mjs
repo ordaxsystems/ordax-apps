@@ -60,8 +60,7 @@ export const componentRuntime = Object.freeze({
     const documentObject = root.ownerDocument;
     const section = documentObject.createElement("section");
     section.className = "ordax-media-player";
-    section.innerHTML = '<header><div><strong data-title>Mídia</strong><span data-path>Nenhum arquivo aberto</span></div><div><button type="button" data-prev aria-label="Anterior">‹</button><button type="button" data-next aria-label="Próximo">›</button></div></header><main data-stage><p data-empty>Abra um vídeo ou áudio pelo app Arquivos.</p></main>';
-    const title = section.querySelector("[data-title]");
+    section.innerHTML = '<header><div><span data-path>Nenhum arquivo aberto</span></div><div><button type="button" class="ordax-viewer-icon" data-prev aria-label="Anterior">‹</button><button type="button" class="ordax-viewer-icon" data-next aria-label="Próximo">›</button></div></header><main data-stage><p data-empty>Abra um vídeo ou áudio pelo app Arquivos.</p></main>';
     const pathNode = section.querySelector("[data-path]");
     const stage = section.querySelector("[data-stage]");
     const empty = section.querySelector("[data-empty]");
@@ -97,7 +96,6 @@ export const componentRuntime = Object.freeze({
     };
     const locale = () => {
       if (destroyed) return;
-      title.textContent = pt() ? "Mídia" : "Media";
       prev.setAttribute("aria-label", pt() ? "Anterior" : "Previous");
       next.setAttribute("aria-label", pt() ? "Próximo" : "Next");
       if (viewState === "idle") {
@@ -142,7 +140,8 @@ export const componentRuntime = Object.freeze({
       currentPath = path;
       siblings = [path];
       updateNavigation();
-      pathNode.textContent = path;
+      pathNode.textContent = path.split("/").pop();
+      pathNode.title = path;
       pathNode.dataset.loaded = "true";
       empty.hidden = false;
       viewState = "loading";

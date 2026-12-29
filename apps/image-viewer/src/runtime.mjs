@@ -42,22 +42,20 @@ export const componentRuntime=Object.freeze({
     section.innerHTML=`
       <header>
         <div class="ordax-image-viewer__identity">
-          <strong data-title>Imagens</strong>
           <span data-path>Nenhuma imagem aberta</span>
         </div>
         <div class="ordax-image-viewer__controls">
-          <button type="button" data-prev aria-label="Anterior">‹</button>
-          <button type="button" data-next aria-label="Próxima">›</button>
-          <button type="button" data-out aria-label="Reduzir">−</button>
-          <button type="button" data-fit>Ajustar</button>
-          <button type="button" data-in aria-label="Ampliar">+</button>
-          <button type="button" data-one>100%</button>
+          <button type="button" class="ordax-viewer-icon" data-prev aria-label="Anterior">‹</button>
+          <button type="button" class="ordax-viewer-icon" data-next aria-label="Próxima">›</button>
+          <button type="button" class="ordax-viewer-icon" data-out aria-label="Reduzir">−</button>
+          <button type="button" class="ordax-viewer-icon" data-fit>Ajustar</button>
+          <button type="button" class="ordax-viewer-icon" data-in aria-label="Ampliar">+</button>
+          <button type="button" class="ordax-viewer-icon" data-one>100%</button>
         </div>
       </header>
       <main data-stage><p data-empty>Abra uma imagem pelo app Arquivos.</p></main>`;
     root.replaceChildren(section);
 
-    const title=section.querySelector("[data-title]");
     const pathNode=section.querySelector("[data-path]");
     const stage=section.querySelector("[data-stage]");
     const empty=section.querySelector("[data-empty]");
@@ -76,7 +74,6 @@ export const componentRuntime=Object.freeze({
     const pt=()=>String(surfaceLifecycle.localization.getLocale()).toLowerCase().startsWith("pt");
     const applyLocale=()=>{
       if(destroyed)return;
-      title.textContent=pt()?"Imagens":"Images";
       fit.textContent=pt()?"Ajustar":"Fit";
       prev.setAttribute("aria-label",pt()?"Imagem anterior":"Previous image");
       next.setAttribute("aria-label",pt()?"Próxima imagem":"Next image");
@@ -133,7 +130,8 @@ export const componentRuntime=Object.freeze({
       currentPath=path;
       siblings=[path];
       updateNavigation();
-      pathNode.textContent=path;
+      pathNode.textContent=path.split("/").pop();
+      pathNode.title=path;
       pathNode.dataset.loaded="true";
       empty.hidden=false;
       empty.textContent=pt()?"Carregando…":"Loading…";
