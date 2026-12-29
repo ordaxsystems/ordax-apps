@@ -42,8 +42,7 @@ export const componentRuntime = Object.freeze({
     const documentObject = root.ownerDocument;
     const section = documentObject.createElement("section");
     section.className = "ordax-pdf-viewer";
-    section.innerHTML = '<header><strong data-title>PDF</strong><span data-path>Nenhum documento aberto</span></header><main data-stage><p data-empty>Abra um PDF pelo app Arquivos.</p></main>';
-    const title = section.querySelector("[data-title]");
+    section.innerHTML = '<header><span data-path>Nenhum documento aberto</span></header><main data-stage><p data-empty>Abra um PDF pelo app Arquivos.</p></main>';
     const pathNode = section.querySelector("[data-path]");
     const stage = section.querySelector("[data-stage]");
     const empty = section.querySelector("[data-empty]");
@@ -53,7 +52,6 @@ export const componentRuntime = Object.freeze({
     const pt = () => String(surfaceLifecycle.localization.getLocale()).toLowerCase().startsWith("pt");
     const locale = () => {
       if (destroyed) return;
-      title.textContent = "PDF";
       if (viewState === "idle") {
         pathNode.textContent = pt() ? "Nenhum documento aberto" : "No document open";
         empty.textContent = pt() ? "Abra um PDF pelo app Arquivos." : "Open a PDF from the Files app.";
@@ -79,7 +77,8 @@ export const componentRuntime = Object.freeze({
     const openPath = async path => {
       if (destroyed || !validPath(path)) return;
       const request = ++sequence;
-      pathNode.textContent = path;
+      pathNode.textContent = path.split("/").pop();
+      pathNode.title = path;
       pathNode.dataset.loaded = "true";
       viewState = "loading";
       empty.hidden = false;

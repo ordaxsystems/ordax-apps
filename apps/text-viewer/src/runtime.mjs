@@ -44,7 +44,7 @@ export const componentRuntime = Object.freeze({
     const documentObject = root.ownerDocument;
     const section = documentObject.createElement("section");
     section.className = "ordax-text-viewer";
-    section.innerHTML = '<header><strong data-title>Visualizador de Texto</strong><span data-path>Nenhum arquivo aberto</span></header><pre data-content>Abra um arquivo de texto pelo app Arquivos.</pre>';
+    section.innerHTML = '<header><span data-path>Nenhum arquivo aberto</span></header><pre data-content>Abra um arquivo de texto pelo app Arquivos.</pre>';
 
     let destroyed = false;
     let requestSequence = 0;
@@ -52,7 +52,6 @@ export const componentRuntime = Object.freeze({
     let unsubscribeActivation = null;
     let unsubscribeLocale = null;
 
-    const title = section.querySelector("[data-title]");
     const pathNode = section.querySelector("[data-path]");
     const content = section.querySelector("[data-content]");
 
@@ -62,7 +61,6 @@ export const componentRuntime = Object.freeze({
     const applyLocale = () => {
       if (destroyed) return;
       const pt = isPortuguese();
-      title.textContent = pt ? "Visualizador de Texto" : "Text Viewer";
       if (viewState === "idle") {
         pathNode.textContent = pt ? "Nenhum arquivo aberto" : "No file open";
         content.textContent = pt
@@ -88,7 +86,8 @@ export const componentRuntime = Object.freeze({
       // not cancellable by this app, but their results must never become UI.
       const sequence = ++requestSequence;
       const requestedPath = activation.target;
-      pathNode.textContent = requestedPath;
+      pathNode.textContent = requestedPath.split("/").pop();
+      pathNode.title = requestedPath;
       viewState = "loading";
       applyLocale();
 
@@ -102,7 +101,8 @@ export const componentRuntime = Object.freeze({
         ) {
           throw new TypeError("File Space response does not match activation");
         }
-        pathNode.textContent = file.path;
+        pathNode.textContent = file.path.split("/").pop();
+      pathNode.title = file.path;
         content.textContent = file.text;
         viewState = "loaded";
       } catch {

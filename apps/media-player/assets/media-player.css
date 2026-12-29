@@ -1,1 +1,13 @@
-.ordax-media-player{height:100%;min-height:360px;padding:18px;display:grid;grid-template-rows:auto 1fr;gap:12px;font:inherit;color:inherit}.ordax-media-player header{display:flex;justify-content:space-between;gap:16px;align-items:center}.ordax-media-player header>div:first-child{display:grid;gap:4px;min-width:0}.ordax-media-player header span{opacity:.7;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ordax-media-player button{min-height:36px;min-width:36px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;background:transparent;color:inherit;font:inherit}.ordax-media-player button:disabled{opacity:.35}.ordax-media-player main{min-height:0;display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;background:#0000}.ordax-media-player main p{opacity:.66}.ordax-media-player__element{display:block;width:min(100%,960px);max-height:100%;background:#000;border-radius:10px}.ordax-media-player audio.ordax-media-player__element{background:transparent}
+/* The frame already names the app: here, only the file and what it can do. */
+.ordax-media-player { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; color: var(--ordax-text); font: inherit; }
+.ordax-media-player header { display: flex; min-width: 0; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem 0 1.5rem; }
+.ordax-media-player [data-path] { overflow: hidden; font-size: 1.125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ordax-media-player header > div { display: flex; min-width: 0; }
+.ordax-media-player .ordax-viewer-icon { min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem; border: 0; border-radius: 1.25rem; background: none; color: inherit; font: inherit; font-size: 1rem; cursor: pointer; }
+.ordax-media-player .ordax-viewer-icon:hover:not(:disabled) { background: color-mix(in srgb, currentColor 11%, transparent); }
+.ordax-media-player .ordax-viewer-icon:focus-visible { outline: 2px solid var(--ordax-focus); }
+.ordax-media-player .ordax-viewer-icon:disabled { opacity: .38; cursor: default; }
+.ordax-media-player main { position: relative; display: grid; min-height: 0; place-items: center; overflow: hidden; }
+.ordax-media-player main p { color: var(--ordax-muted); }
+.ordax-media-player__element { display: block; width: min(100%, 60rem); max-height: 100%; border-radius: var(--ordax-radius-lg); background: #000; }
+.ordax-media-player audio.ordax-media-player__element { background: none; }

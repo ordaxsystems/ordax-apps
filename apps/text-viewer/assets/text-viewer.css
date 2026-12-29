@@ -1,1 +1,5 @@
-.ordax-text-viewer{height:100%;min-height:320px;padding:20px;display:grid;grid-template-rows:auto 1fr;gap:14px;font:inherit;color:inherit}.ordax-text-viewer header{display:grid;gap:4px}.ordax-text-viewer header span{opacity:.68;font-size:.88rem;overflow-wrap:anywhere}.ordax-text-viewer pre{margin:0;padding:18px;overflow:auto;white-space:pre-wrap;word-break:break-word;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 4%,transparent);font:500 .95rem/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+/* The frame already names the app: here, only the file and what it can do. */
+.ordax-text-viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; color: var(--ordax-text); font: inherit; }
+.ordax-text-viewer header { display: flex; min-width: 0; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem 0 1.5rem; }
+.ordax-text-viewer [data-path] { overflow: hidden; font-size: 1.125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ordax-text-viewer pre { margin: 0; padding: .5rem 1.5rem 2rem; overflow: auto; font: 500 .9375rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }

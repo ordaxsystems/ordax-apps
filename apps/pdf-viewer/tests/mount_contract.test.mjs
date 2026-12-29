@@ -19,7 +19,7 @@ test("PDF uses bounded File Space preview and revokes replaced/unmounted object 
     assert.equal(screen(root,"stage").stage.children.at(-1).src, created[0]);
     ports.activate("pdf-viewer","/b.pdf");
     await flush();
-    assert.equal(screen(root,"path").path.textContent,"/b.pdf");
+    assert.equal(screen(root,"path").path.title,"/b.pdf");
     assert.deepEqual(revoked,[created[0]]);
     assert.deepEqual(types,["application/pdf","application/pdf"]);
     component.destroy();
@@ -46,7 +46,7 @@ test("out-of-order success and failures never replace the newest PDF", async () 
     await flush();
     first.reject(new Error("stale preview failure"));
     await flush();
-    assert.equal(screen(root,"path").path.textContent,"/second.pdf");
+    assert.equal(screen(root,"path").path.title,"/second.pdf");
     assert.equal(screen(root,"stage").stage.children.at(-1).src,created[0]);
     assert.equal(screen(root,"empty").empty.hidden,true);
     component.destroy();

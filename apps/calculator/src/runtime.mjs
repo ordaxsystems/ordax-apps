@@ -45,6 +45,7 @@ async function mountStyles(root) {
 function createButton(documentObject, label, value, kind = "") {
   const button = documentObject.createElement("button");
   button.type = "button";
+  button.className = "ordax-calculator__key";
   button.textContent = label;
   button.dataset.value = value;
   if (kind) button.dataset.kind = kind;

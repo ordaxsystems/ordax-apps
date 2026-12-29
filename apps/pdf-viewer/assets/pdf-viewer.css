@@ -1,1 +1,7 @@
-.ordax-pdf-viewer{height:100%;min-height:420px;padding:18px;display:grid;grid-template-rows:auto 1fr;gap:12px;font:inherit;color:inherit}.ordax-pdf-viewer header{display:grid;gap:4px;min-width:0}.ordax-pdf-viewer header span{opacity:.7;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ordax-pdf-viewer main{min-height:0;display:grid;place-items:center;overflow:hidden;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:14px;background:color-mix(in srgb,currentColor 3%,transparent)}.ordax-pdf-viewer main p{opacity:.66}.ordax-pdf-viewer__document{width:100%;height:100%;min-height:420px;border:0;background:#fff}
+/* The frame already names the app: here, only the file and what it can do. */
+.ordax-pdf-viewer { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; color: var(--ordax-text); font: inherit; }
+.ordax-pdf-viewer header { display: flex; min-width: 0; min-height: 3.5rem; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.25rem 0 1.5rem; }
+.ordax-pdf-viewer [data-path] { overflow: hidden; font-size: 1.125rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ordax-pdf-viewer main { position: relative; display: grid; min-height: 0; place-items: center; overflow: hidden; }
+.ordax-pdf-viewer main p { color: var(--ordax-muted); }
+.ordax-pdf-viewer__document { width: 100%; height: 100%; border: 0; background: #fff; }

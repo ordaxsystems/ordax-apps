@@ -54,7 +54,7 @@ test("late directory response cannot change active media navigation or trigger s
     old.resolve({entries:[{kind:"file",name:"a.mp3"},{kind:"file",name:"z.mp3"}]});
     await flush();
     assert.equal(screen(root,"next").next.disabled,false);
-    assert.equal(screen(root,"path").path.textContent,"/current/b.mp3");
+    assert.equal(screen(root,"path").path.title,"/current/b.mp3");
     assert.deepEqual(reads,["/current/b.mp3"]);
     assert.equal(created.length,1);
     component.destroy();
@@ -76,7 +76,7 @@ test("out-of-order preview failure does not replace newly opened media", async (
     old.reject(new Error("stale preview error"));
     await flush();
     assert.equal(screen(root,"stage").stage.children.at(-1).src,created[0]);
-    assert.equal(screen(root,"path").path.textContent,"/new.mp3");
+    assert.equal(screen(root,"path").path.title,"/new.mp3");
     assert.equal(screen(root,"empty").empty.hidden,true);
     component.destroy();
   });

@@ -21,7 +21,7 @@ class Node {
   }
   set innerHTML(value) {
     if (this.tagName !== "section") throw new Error("Unexpected innerHTML");
-    for (const id of ["title","path","stage","empty","prev","next","out","fit","in","one"]) {
+    for (const id of ["path","stage","empty","prev","next","out","fit","in","one"]) {
       if (!value.includes("data-" + id)) throw new Error("Missing DOM binding: " + id);
       this.targets.set(id, new Node(id, this.ownerDocument));
     }
@@ -166,7 +166,7 @@ test("Image Viewer imports via File Space, revokes old URLs and cleans up twice"
     assert.equal(screen(root).stage.children.at(-1).src, "blob:fixture-1");
     ports.activate("/images/segunda.png");
     await flush();
-    assert.equal(screen(root).path.textContent, "/images/segunda.png");
+    assert.equal(screen(root).path.title, "/images/segunda.png");
     assert.deepEqual(revoked, ["blob:fixture-1"]);
     assert.equal(screen(root).stage.children.at(-1).src, "blob:fixture-2");
     component.destroy();
@@ -198,7 +198,7 @@ test("stale directory listing cannot change navigation or launch a stale preview
     await flush();
     assert.deepEqual(reads, ["/new/b.png"]);
     assert.equal(screen(root).next.disabled, false);
-    assert.equal(screen(root).path.textContent, "/new/b.png");
+    assert.equal(screen(root).path.title, "/new/b.png");
     assert.equal(created.length, 1);
     component.destroy();
   });
@@ -218,7 +218,7 @@ test("stale preview results or failures cannot replace most recent image", async
     await flush();
     first.reject(new Error("Older preview failed"));
     await flush();
-    assert.equal(screen(root).path.textContent, "/b.png");
+    assert.equal(screen(root).path.title, "/b.png");
     assert.equal(screen(root).stage.children.at(-1).src, "blob:fixture-1");
     assert.equal(screen(root).empty.hidden, true);
     assert.equal(created.length, 1);
