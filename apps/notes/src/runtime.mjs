@@ -44,10 +44,7 @@ async function mountNotesStyles(root) {
 function syncNotesEditorAccessibility(root, localization) {
   const editor = root.querySelector(NOTES_BODY_SELECTOR);
   if (!editor) return false;
-  editor.setAttribute(
-    "aria-label",
-    `${localization.translate("notes.document.kicker")} ${localization.translate("notes.format.text")}`,
-  );
+  editor.setAttribute("aria-label", localization.translate("notes.document.bodyLabel"));
   return true;
 }
 

@@ -29,6 +29,8 @@ const INTERNET_WINDOW_SELECTOR = '[data-window-id="internet"]';
 const INTERNET_EXTENSION_SELECTOR = '[data-app-extension="internet-browser"]';
 const MAX_UI_TABS = 16;
 const PROJECT_PANEL_ID = "ordax-internet-project-panel";
+const SHELF_ID = "ordax-internet-shelf";
+const MAX_HOME_SITES = 8;
 
 function node(documentObject, tag, className, text) {
   const element = documentObject.createElement(tag);
@@ -37,8 +39,40 @@ function node(documentObject, tag, className, text) {
   return element;
 }
 
-function iconButton(documentObject, glyph, label, action) {
-  const button = node(documentObject, "button", "ordax-internet-icon-button", glyph);
+// One drawing per idea, in the same line style as the rest of the system.
+const ICONS = Object.freeze({
+  back: "M19 12H5m6-6-6 6 6 6",
+  forward: "M5 12h14m-6-6 6 6-6 6",
+  reload: "M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4.2h-4.2",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zm4.8-1.7L20.5 20.5",
+  star: "m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z",
+  download: "M12 4v11m-5-4.5 5 5 5-5M5 20h14",
+  shelf: "M4.5 5h15v14h-15zM14.5 5v14",
+  clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3.2 2",
+  folder: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z",
+  plus: "M12 5v14M5 12h14",
+  up: "M12 19V5m-6 6 6-6 6 6",
+  down: "M12 5v14m-6-6 6 6 6-6",
+  close: "M6.5 6.5l11 11m0-11-11 11",
+  globe: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM3.5 12h17M12 3.5c4.7 4.7 4.7 12.3 0 17M12 3.5c-4.7 4.7-4.7 12.3 0 17",
+});
+const SVG = "http://www.w3.org/2000/svg";
+
+function icon(documentObject, name) {
+  const drawing = documentObject.createElementNS(SVG, "svg");
+  drawing.setAttribute("viewBox", "0 0 24 24");
+  drawing.setAttribute("aria-hidden", "true");
+  drawing.setAttribute("class", "ordax-internet-icon");
+  const line = documentObject.createElementNS(SVG, "path");
+  line.setAttribute("d", ICONS[name]);
+  drawing.append(line);
+  return drawing;
+}
+
+function iconButton(documentObject, name, label, action) {
+  const button = node(documentObject, "button", "ordax-internet-icon-button");
+  button.append(icon(documentObject, name));
+  button.title = label;
   button.type = "button";
   button.setAttribute("aria-label", label);
   button.dataset.browserAction = action;
@@ -78,23 +112,36 @@ function tabMatchesQuery(tab, query, locale = "pt-BR") {
     .some((value) => value.toLocaleLowerCase(locale).includes(query));
 }
 
-function createSidebar(documentObject, t) {
-  const sidebar = node(documentObject, "aside", "ordax-internet-sidebar");
-  sidebar.setAttribute("aria-label", t("internet.sidebar.aria"));
-  const workspace = node(documentObject, "button", "ordax-internet-workspace");
-  workspace.type = "button";
-  workspace.disabled = true;
-  workspace.title = t("internet.workspace.pending");
-  workspace.append(node(documentObject, "span", "ordax-internet-workspace-mark", ""));
-  workspace.append(node(documentObject, "strong", "", t("internet.workspace.current")));
-  workspace.append(node(documentObject, "span", "", "⌄"));
-
-  const newTab = node(documentObject, "button", "ordax-internet-new-tab", `+  ${t("internet.action.newTab")}`);
-  newTab.type = "button";
+// Tabs run across the top; the page keeps the whole width below them.
+function createTabStrip(documentObject, t) {
+  const strip = node(documentObject, "div", "ordax-internet-strip");
+  const tabs = node(documentObject, "div", "ordax-internet-tabs");
+  tabs.dataset.browserTabs = "";
+  tabs.setAttribute("role", "tablist");
+  tabs.setAttribute("aria-label", t("internet.tabs.heading"));
+  tabs.setAttribute("aria-orientation", "horizontal");
+  const newTab = iconButton(documentObject, "plus", t("internet.action.newTab"), "");
+  newTab.classList.add("ordax-internet-new-tab");
   newTab.dataset.browserNewTab = "";
+  strip.append(tabs, newTab);
+  return strip;
+}
+
+function shelfRow(documentObject, iconName, text) {
+  const row = node(documentObject, "button", "ordax-internet-collection-row");
+  row.type = "button";
+  const label = node(documentObject, "span", "", text);
+  row.append(icon(documentObject, iconName), label);
+  return { row, label };
+}
+
+// Everything that is not the page itself: it opens beside it when asked for.
+function createShelf(documentObject, t) {
+  const shelf = node(documentObject, "aside", "ordax-internet-sidebar");
+  shelf.id = SHELF_ID;
+  shelf.setAttribute("aria-label", t("internet.sidebar.aria"));
 
   const search = node(documentObject, "label", "ordax-internet-tab-search");
-  search.append(node(documentObject, "span", "ordax-internet-tab-search-icon", "⌕"));
   const searchInput = node(documentObject, "input", "ordax-internet-tab-search-input");
   searchInput.type = "search";
   searchInput.autocomplete = "off";
@@ -102,72 +149,48 @@ function createSidebar(documentObject, t) {
   searchInput.placeholder = t("internet.search.tabs.placeholder");
   searchInput.setAttribute("aria-label", t("internet.search.tabs.aria"));
   searchInput.dataset.browserTabSearch = "";
-  search.append(searchInput);
+  search.append(icon(documentObject, "search"), searchInput);
 
-  const label = node(documentObject, "span", "ordax-internet-section-label", t("internet.tabs.heading"));
-  label.id = "ordax-internet-tabs-label";
-  const tabs = node(documentObject, "div", "ordax-internet-tabs");
-  tabs.dataset.browserTabs = "";
-  tabs.setAttribute("role", "tablist");
-  tabs.setAttribute("aria-labelledby", label.id);
-  tabs.setAttribute("aria-orientation", "vertical");
-
-  const collections = node(documentObject, "div", "ordax-internet-collections");
-  collections.append(node(documentObject, "span", "ordax-internet-section-label", t("internet.collections.heading")));
-  for (const [glyph, title] of [["□", t("internet.collections.space")], ["☆", t("internet.collections.readLater")]]) {
-    const row = node(documentObject, "button", "ordax-internet-collection-row");
-    row.type = "button";
-    row.disabled = true;
-    row.title = t("internet.collections.pending");
-    row.append(node(documentObject, "span", "", glyph), node(documentObject, "span", "", title));
-    collections.append(row);
-  }
-  const favoritesToggle = node(documentObject, "button", "ordax-internet-collection-row");
-  favoritesToggle.type = "button";
-  favoritesToggle.dataset.browserFavoritesToggle = "";
-  favoritesToggle.setAttribute("aria-expanded", "false");
-  favoritesToggle.append(node(documentObject, "span", "", "★"));
-  const favoritesLabel = node(documentObject, "span", "", t("internet.favorites"));
-  favoritesLabel.dataset.browserFavoritesLabel = "";
-  favoritesToggle.append(favoritesLabel);
-  collections.append(favoritesToggle);
+  const favorites = shelfRow(documentObject, "star", t("internet.favorites"));
+  favorites.row.dataset.browserFavoritesToggle = "";
+  favorites.row.setAttribute("aria-expanded", "false");
+  favorites.label.dataset.browserFavoritesLabel = "";
   const favoritesList = node(documentObject, "div", "ordax-internet-favorites-list");
   favoritesList.dataset.browserFavoritesList = "";
   favoritesList.hidden = true;
-  collections.append(favoritesList);
 
-  const history = node(documentObject, "div", "ordax-internet-history");
-  history.append(node(documentObject, "span", "ordax-internet-section-label", t("internet.navigation.heading")));
-  const historyToggle = node(documentObject, "button", "ordax-internet-collection-row");
-  historyToggle.type = "button";
-  historyToggle.dataset.browserHistoryToggle = "";
-  historyToggle.setAttribute("aria-expanded", "false");
-  historyToggle.append(node(documentObject, "span", "", "◷"));
-  const historyLabel = node(documentObject, "span", "", t("internet.history"));
-  historyLabel.dataset.browserHistoryLabel = "";
-  historyToggle.append(historyLabel);
-  history.append(historyToggle);
+  const history = shelfRow(documentObject, "clock", t("internet.history"));
+  history.row.dataset.browserHistoryToggle = "";
+  history.row.setAttribute("aria-expanded", "false");
+  history.label.dataset.browserHistoryLabel = "";
   const historyList = node(documentObject, "div", "ordax-internet-history-list");
   historyList.dataset.browserHistoryList = "";
   historyList.hidden = true;
-  history.append(historyList);
 
-  const footer = node(documentObject, "div", "ordax-internet-sidebar-footer");
-  footer.append(node(documentObject, "span", "", t("internet.privateSoon")));
+  const find = shelfRow(documentObject, "search", t("internet.pageFind.open"));
+  find.row.dataset.browserFindToggle = "";
+  const project = shelfRow(documentObject, "folder", t("internet.project.title"));
+  project.row.dataset.browserAction = "more";
+  project.row.title = t("internet.action.projectPanel");
+  project.row.setAttribute("aria-controls", PROJECT_PANEL_ID);
+  project.row.setAttribute("aria-expanded", "false");
 
-  sidebar.append(workspace, newTab, search, label, tabs, collections, history, footer);
-  return sidebar;
+  const provider = node(documentObject, "label", "ordax-internet-provider");
+  const providerSelect = node(documentObject, "select", "ordax-internet-search-provider");
+  providerSelect.dataset.browserSearchProvider = "";
+  for (const entry of BROWSER_SEARCH_PROVIDERS) {
+    const option = documentObject.createElement("option");
+    option.value = entry.id;
+    option.textContent = entry.name;
+    providerSelect.append(option);
+  }
+  provider.append(node(documentObject, "span", "", t("internet.searchProvider.label")), providerSelect);
+
+  shelf.append(search, favorites.row, favoritesList, history.row, historyList, find.row, project.row, provider);
+  return shelf;
 }
 
-function createToolbar(documentObject, t) {
-  const toolbar = node(documentObject, "div", "ordax-internet-toolbar");
-  toolbar.setAttribute("role", "toolbar");
-  toolbar.setAttribute("aria-label", t("internet.toolbar.aria"));
-  toolbar.append(
-    iconButton(documentObject, "←", t("internet.action.back"), "back"),
-    iconButton(documentObject, "→", t("internet.action.forward"), "forward"),
-    iconButton(documentObject, "↻", t("internet.action.reload"), "reload"),
-  );
+function createAddressForm(documentObject, t) {
   const form = node(documentObject, "form", "ordax-internet-address-form");
   form.dataset.browserAddressForm = "";
   const input = node(documentObject, "input", "ordax-internet-address");
@@ -177,58 +200,47 @@ function createToolbar(documentObject, t) {
   input.placeholder = t("internet.address.placeholder");
   input.setAttribute("aria-label", t("internet.address.aria"));
   input.dataset.browserAddress = "";
-  form.append(node(documentObject, "span", "ordax-internet-site-control", "◈"), input);
-  const providerSelect = node(documentObject, "select", "ordax-internet-search-provider");
-  providerSelect.dataset.browserSearchProvider = "";
-  providerSelect.setAttribute("aria-label", t("internet.searchProvider.label"));
-  for (const provider of BROWSER_SEARCH_PROVIDERS) {
-    const option = documentObject.createElement("option");
-    option.value = provider.id;
-    option.textContent = provider.name;
-    providerSelect.append(option);
-  }
-  const find = iconButton(documentObject, "⌕", t("internet.pageFind.open"), "find");
-  find.dataset.browserFindToggle = "";
-  toolbar.append(form, providerSelect, find, iconButton(documentObject, "☆", t("internet.action.bookmark"), "bookmark"));
-  const downloads = iconButton(documentObject, "⇩", t("internet.action.downloads"), "downloads");
+  form.append(icon(documentObject, "search"), input);
+  return form;
+}
+
+function createToolbar(documentObject, t) {
+  const toolbar = node(documentObject, "div", "ordax-internet-toolbar");
+  toolbar.setAttribute("role", "toolbar");
+  toolbar.setAttribute("aria-label", t("internet.toolbar.aria"));
+  const form = createAddressForm(documentObject, t);
+  form.append(iconButton(documentObject, "star", t("internet.action.bookmark"), "bookmark"));
+  const downloads = iconButton(documentObject, "download", t("internet.action.downloads"), "downloads");
   downloads.dataset.browserDownloadsToggle = "";
   downloads.setAttribute("aria-expanded", "false");
-  const more = iconButton(documentObject, "⋮", t("internet.action.projectPanel"), "more");
-  more.setAttribute("aria-controls", PROJECT_PANEL_ID);
-  more.setAttribute("aria-expanded", "true");
-  toolbar.append(downloads, more);
+  const shelf = iconButton(documentObject, "shelf", t("internet.action.shelf"), "shelf");
+  shelf.setAttribute("aria-controls", SHELF_ID);
+  shelf.setAttribute("aria-expanded", "false");
+  toolbar.append(
+    iconButton(documentObject, "back", t("internet.action.back"), "back"),
+    iconButton(documentObject, "forward", t("internet.action.forward"), "forward"),
+    iconButton(documentObject, "reload", t("internet.action.reload"), "reload"),
+    form, downloads, shelf,
+  );
   return toolbar;
 }
 
+// A blank tab asks one thing, like the Central, and offers the owner's sites.
 function createHome(documentObject, supported, reason, t) {
   const home = node(documentObject, "div", "ordax-internet-home");
   home.dataset.browserHome = "";
-  home.append(node(documentObject, "span", "ordax-internet-home-mark", "○"));
+  home.append(node(documentObject, "span", "ordax-internet-home-mark"));
   home.append(node(documentObject, "h2", "", t("internet.home.title")));
-  home.append(node(documentObject, "p", "", t("internet.home.body")));
   if (!supported) {
     const unavailable = node(documentObject, "div", "ordax-internet-unavailable");
     unavailable.append(node(documentObject, "strong", "", t("internet.home.unavailable")));
     unavailable.append(node(documentObject, "span", "", reason));
     home.append(unavailable);
-  } else {
-    home.append(node(documentObject, "span", "ordax-internet-home-hint", t("internet.home.hint")));
+    return home;
   }
-  const cards = node(documentObject, "div", "ordax-internet-home-links");
-  for (const [key, label] of [
-    ["session", t("internet.home.session")],
-    ["projects", t("internet.home.projects")],
-    ["references", t("internet.home.references")],
-    ["favorites", t("internet.home.favorites")],
-    ["history", t("internet.home.history")],
-  ]) {
-    const card = node(documentObject, "div", "ordax-internet-home-link");
-    const value = node(documentObject, "strong", "", t("internet.home.checking"));
-    value.dataset.browserHomeStatus = key;
-    card.append(node(documentObject, "span", "", label), value);
-    cards.append(card);
-  }
-  home.append(cards);
+  const sites = node(documentObject, "div", "ordax-internet-sites");
+  sites.dataset.browserSites = "";
+  home.append(createAddressForm(documentObject, t), sites);
   return home;
 }
 
@@ -348,11 +360,11 @@ function createPageFindBar(documentObject, t) {
   status.dataset.browserFindStatus = "";
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  const previous = iconButton(documentObject, "↑", t("internet.pageFind.previous"), "find-previous");
+  const previous = iconButton(documentObject, "up", t("internet.pageFind.previous"), "find-previous");
   previous.dataset.browserFindPrevious = "";
-  const next = iconButton(documentObject, "↓", t("internet.pageFind.next"), "find-next");
+  const next = iconButton(documentObject, "down", t("internet.pageFind.next"), "find-next");
   next.dataset.browserFindNext = "";
-  const close = iconButton(documentObject, "×", t("internet.pageFind.close"), "find-close");
+  const close = iconButton(documentObject, "close", t("internet.pageFind.close"), "find-close");
   close.dataset.browserFindClose = "";
   bar.append(input, status, previous, next, close);
   return bar;
@@ -368,12 +380,12 @@ function createView(documentObject, snapshot, t) {
   viewport.dataset.browserViewport = "";
   viewport.append(createHome(documentObject, snapshot.supported, snapshot.reason, t));
   center.append(viewport);
-  body.append(createSidebar(documentObject, t), center, createProjectPanel(documentObject, t));
+  body.append(center, createShelf(documentObject, t), createProjectPanel(documentObject, t));
   const downloadsPanel = node(documentObject, "section", "ordax-internet-downloads-panel");
   downloadsPanel.dataset.browserDownloadsPanel = "";
   downloadsPanel.setAttribute("aria-label", t("internet.downloads.heading"));
   downloadsPanel.hidden = true;
-  view.append(toolbar, downloadsPanel, createPageFindBar(documentObject, t), body);
+  view.append(createTabStrip(documentObject, t), toolbar, downloadsPanel, createPageFindBar(documentObject, t), body);
   return view;
 }
 
@@ -433,7 +445,8 @@ export function mountInternetBrowserControls(
   let messageId = null;
   let messageParams = Object.freeze({});
   let externalMessage = "";
-  let panelCollapsed = false;
+  let panelCollapsed = true;
+  let shelfOpen = false;
   let favoritesExpanded = false;
   let historyExpanded = false;
   let tabQuery = "";
@@ -631,7 +644,10 @@ export function mountInternetBrowserControls(
         tab.id === snapshot.activeTabId
         || (!activeVisible && tab.id === filteredTabs[0]?.id)
       ) ? 0 : -1;
-      activate.append(node(documentObject, "span", "ordax-internet-tab-icon", tab.loading ? "◌" : "▤"));
+      activate.title = tab.title || tab.url || t("internet.tab.new");
+      const mark = icon(documentObject, "globe");
+      if (tab.loading) mark.classList.add("ordax-internet-loading");
+      activate.append(mark);
       activate.append(node(documentObject, "span", "ordax-internet-tab-title", tab.title || displayHost(tab.url, t("internet.tab.new"))));
       row.append(activate);
 
@@ -716,58 +732,36 @@ export function mountInternetBrowserControls(
     }
   };
 
-  const syncHomeStatus = (slot) => {
-    const setStatus = (key, value) => {
-      const target = slot.querySelector(`[data-browser-home-status="${key}"]`);
-      if (target) target.textContent = value;
-    };
-    const tabCount = snapshot.tabs.length;
-    setStatus(
-      "session",
-      snapshot.supported
-        ? t(tabCount === 1 ? "internet.home.status.tabOne" : "internet.home.status.tabs", { count: tabCount })
-        : t("internet.home.status.navigationUnavailable"),
-    );
+  // Favorites first, then the sites visited last; one tile per address.
+  const homeSites = () => {
+    const seen = new Set();
+    const sites = [];
+    for (const entry of [...(favoriteSnapshot?.favorites ?? []), ...(historySnapshot?.entries ?? [])]) {
+      const host = displayHost(entry.url);
+      if (seen.has(host) || sites.length === MAX_HOME_SITES) continue;
+      seen.add(host);
+      sites.push({ host: host.replace(/^www\./, ""), url: `${new URL(entry.url).origin}/`, title: entry.title });
+    }
+    return sites;
+  };
 
-    const projectCount = projectSnapshot?.projects.length ?? 0;
-    setStatus(
-      "projects",
-      !projectSnapshot
-        ? t("internet.home.status.unavailable")
-        : projectCount === 0
-          ? t("internet.home.status.projectsNone")
-          : t(projectCount === 1 ? "internet.home.status.projectOne" : "internet.home.status.projects", { count: projectCount }),
-    );
-
-    const referenceCount = referenceSnapshot?.references.length ?? 0;
-    setStatus(
-      "references",
-      !referenceSnapshot
-        ? t("internet.home.status.unavailable")
-        : referenceCount === 0
-          ? t("internet.home.status.referencesNone")
-          : t(referenceCount === 1 ? "internet.home.status.referenceOne" : "internet.home.status.references", { count: referenceCount }),
-    );
-
-    const favoriteCount = favoriteSnapshot?.favorites.length ?? 0;
-    setStatus(
-      "favorites",
-      !favoriteSnapshot
-        ? t("internet.home.status.unavailable")
-        : favoriteCount === 0
-          ? t("internet.home.status.favoritesNone")
-          : t(favoriteCount === 1 ? "internet.home.status.favoriteOne" : "internet.home.status.favorites", { count: favoriteCount }),
-    );
-
-    const historyCount = historySnapshot?.entries.length ?? 0;
-    setStatus(
-      "history",
-      !historySnapshot
-        ? t("internet.home.status.unavailable")
-        : historyCount === 0
-          ? t("internet.home.status.historyNone")
-          : t(historyCount === 1 ? "internet.home.status.historyOne" : "internet.home.status.history", { count: historyCount }),
-    );
+  const syncHomeSites = (slot) => {
+    const list = slot.querySelector("[data-browser-sites]");
+    if (!list) return;
+    const sites = homeSites();
+    const key = sites.map((site) => site.url).join();
+    if (list.dataset.key === key) return;
+    list.dataset.key = key;
+    list.replaceChildren(...sites.map((site) => {
+      const tile = node(documentObject, "button", "ordax-internet-site");
+      tile.type = "button";
+      tile.dataset.browserOpenSite = site.url;
+      tile.title = site.title || site.host;
+      const letter = node(documentObject, "span", "ordax-internet-site-letter", site.host.slice(0, 1).toLocaleUpperCase(locale()));
+      letter.setAttribute("aria-hidden", "true");
+      tile.append(letter, node(documentObject, "span", "", site.host));
+      return tile;
+    }));
   };
 
   const syncCurrentPage = (slot) => {
@@ -781,8 +775,9 @@ export function mountInternetBrowserControls(
       copy.append(node(documentObject, "small", "", tab?.url ? displayHost(tab.url, t("internet.tab.new")) : t("internet.page.none")));
       reference.append(copy);
     }
-    const address = slot.querySelector("[data-browser-address]");
-    if (address && documentObject.activeElement !== address) address.value = tab?.url ?? "";
+    for (const address of slot.querySelectorAll("[data-browser-address]")) {
+      if (documentObject.activeElement !== address) address.value = tab?.url ?? "";
+    }
     for (const button of slot.querySelectorAll("[data-browser-action]")) {
       const action = button.dataset.browserAction;
       if (action === "back") button.disabled = !tab?.canGoBack;
@@ -792,6 +787,8 @@ export function mountInternetBrowserControls(
     const viewport = slot.querySelector("[data-browser-viewport]");
     const home = viewport?.querySelector("[data-browser-home]");
     if (home) home.hidden = Boolean(tab?.url);
+    // One field at a time: a blank tab asks in the middle, a page in the bar.
+    slot.querySelector("[data-ordax-internet-view]")?.toggleAttribute("data-blank", !tab?.url && snapshot.supported);
     let status = slot.querySelector("[data-browser-message]");
     const currentMessage = renderedMessage();
     if (!status && currentMessage) {
@@ -886,7 +883,6 @@ export function mountInternetBrowserControls(
     const bookmark = slot.querySelector('[data-browser-action="bookmark"]');
     if (bookmark) {
       bookmark.disabled = !favoritePort || !url;
-      bookmark.textContent = favorite ? "★" : "☆";
       bookmark.setAttribute("aria-pressed", String(Boolean(favorite)));
       bookmark.setAttribute(
         "aria-label",
@@ -937,7 +933,7 @@ export function mountInternetBrowserControls(
       const copy = node(documentObject, "span", "ordax-internet-page-copy");
       copy.append(node(documentObject, "strong", "", entry.title));
       copy.append(node(documentObject, "small", "", displayHost(entry.url, t("internet.tab.new"))));
-      open.append(node(documentObject, "span", "", "★"), copy);
+      open.append(icon(documentObject, "star"), copy);
       const remove = node(documentObject, "button", "ordax-internet-favorite-remove", "×");
       remove.type = "button";
       remove.dataset.browserRemoveFavorite = entry.id;
@@ -1012,7 +1008,7 @@ export function mountInternetBrowserControls(
           `${displayHost(entry.url, t("internet.tab.new"))} · ${formatHistoryVisit(entry.visitedAt, locale())}`,
         ),
       );
-      open.append(node(documentObject, "span", "", "◷"), copy);
+      open.append(icon(documentObject, "clock"), copy);
 
       const remove = node(documentObject, "button", "ordax-internet-history-remove", "×");
       remove.type = "button";
@@ -1169,8 +1165,9 @@ export function mountInternetBrowserControls(
     const panel = slot.querySelector(`#${PROJECT_PANEL_ID}`);
     panel?.toggleAttribute("hidden", panelCollapsed);
     slot.querySelector(".ordax-internet-body")?.classList.toggle("project-collapsed", panelCollapsed);
-    const toggle = slot.querySelector('[data-browser-action="more"]');
-    toggle?.setAttribute("aria-expanded", String(!panelCollapsed));
+    slot.querySelector('[data-browser-action="more"]')?.setAttribute("aria-expanded", String(!panelCollapsed));
+    slot.querySelector(`#${SHELF_ID}`)?.toggleAttribute("hidden", !shelfOpen);
+    slot.querySelector('[data-browser-action="shelf"]')?.setAttribute("aria-expanded", String(shelfOpen));
   };
 
   const render = () => {
@@ -1199,7 +1196,7 @@ export function mountInternetBrowserControls(
     syncSurfaceTarget();
     syncTabs(slot);
     syncProjectContext(slot);
-    syncHomeStatus(slot);
+    syncHomeSites(slot);
     syncCurrentPage(slot);
     syncReferenceControls(slot);
     syncFavorites(slot);
@@ -1391,6 +1388,16 @@ export function mountInternetBrowserControls(
       return;
     }
 
+    const siteUrl = target.dataset.browserOpenSite;
+    if (siteUrl) {
+      const tab = activeTab();
+      if (!snapshot.supported) return;
+      clearMessage();
+      if (tab) port.navigate(tab.id, siteUrl);
+      else port.openTab(allocateTabId(), siteUrl);
+      return;
+    }
+
     const removeFavoriteId = target.dataset.browserRemoveFavorite;
     if (removeFavoriteId) {
       if (!favoritePort) return;
@@ -1489,6 +1496,11 @@ export function mountInternetBrowserControls(
     }
     const action = target.dataset.browserAction;
     if (!action) return;
+    if (action === "shelf") {
+      shelfOpen = !shelfOpen;
+      render();
+      return;
+    }
     if (action === "more") {
       panelCollapsed = !panelCollapsed;
       render();

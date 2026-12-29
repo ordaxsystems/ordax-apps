@@ -30,7 +30,9 @@ export function mountInternetBrowserShortcuts(root, browserSession) {
   );
 
   const focusAddress = ({ clear = false } = {}) => {
-    const input = findSlot()?.querySelector("[data-browser-address]") ?? null;
+    // Bar or blank page: whichever field is on the screen.
+    const input = [...(findSlot()?.querySelectorAll("[data-browser-address]") ?? [])]
+      .find((field) => field.getClientRects().length > 0) ?? null;
     if (!input) return false;
     if (clear) input.value = "";
     input.focus({ preventScroll: true });

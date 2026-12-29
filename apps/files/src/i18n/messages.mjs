@@ -1,5 +1,4 @@
 export const FILES_SOURCE_MESSAGES = Object.freeze({
-  "files.location.section": "Locais",
   "files.location.mySpace": "Meu espaço",
   "files.location.documents": "Documentos",
   "files.location.pictures": "Imagens",
@@ -55,7 +54,6 @@ export const FILES_SOURCE_MESSAGES = Object.freeze({
   "files.status.countSearch": "{visible} de {total} itens · busca nesta pasta",
   "files.status.item": "item",
   "files.status.items": "itens",
-  "files.boundary.userSpace": "Conteúdo persistente do usuário. O sistema e links simbólicos permanecem fora desta fronteira.",
 
   "files.recents.aria": "Arquivos recentes",
   "files.recents.empty": "Nenhum arquivo foi aberto recentemente pelo OrdaX.",
@@ -256,7 +254,6 @@ export const FILES_SOURCE_MESSAGES = Object.freeze({
 });
 
 export const FILES_ENGLISH_MESSAGES = Object.freeze({
-  "files.location.section": "Locations",
   "files.location.mySpace": "My space",
   "files.location.documents": "Documents",
   "files.location.pictures": "Pictures",
@@ -312,7 +309,6 @@ export const FILES_ENGLISH_MESSAGES = Object.freeze({
   "files.status.countSearch": "{visible} of {total} items · search in this folder",
   "files.status.item": "item",
   "files.status.items": "items",
-  "files.boundary.userSpace": "Persistent user content. System files and symbolic links remain outside this boundary.",
 
   "files.recents.aria": "Recent files",
   "files.recents.empty": "No files have been opened recently by OrdaX.",

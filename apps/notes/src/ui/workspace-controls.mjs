@@ -94,6 +94,49 @@ function button(documentObject, className, label, action, text = label) {
   return element;
 }
 
+// The same line drawings as the rest of the system.
+const ICONS = Object.freeze({
+  plus: "M12 5v14M5 12h14",
+  note: "M6 3.5h9L18.5 7v13.5H6zM9 10h6M9 13.5h6M9 17h3.5",
+  star: "m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z",
+  clock: "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3.2 2",
+  trash: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13",
+  folder: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z",
+  search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zm4.8-1.7L20.5 20.5",
+  sort: "M5 7h14M5 12h9M5 17h5",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1",
+  image: "M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 17l5-4.5 3.5 3 3-2.5 4.5 4",
+  task: "M5 5h14v14H5zM8.5 12l2.5 2.5 4.5-5",
+  undo: "M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-4",
+  shelf: "M4.5 5h15v14h-15zM14.5 5v14",
+  more: "M6 12h.01M12 12h.01M18 12h.01",
+});
+const SVG = "http://www.w3.org/2000/svg";
+
+function icon(documentObject, name) {
+  const drawing = documentObject.createElementNS(SVG, "svg");
+  drawing.setAttribute("viewBox", "0 0 24 24");
+  drawing.setAttribute("aria-hidden", "true");
+  drawing.setAttribute("class", "ordax-notes-icon");
+  drawing.setAttribute("data-kind", name);
+  const line = documentObject.createElementNS(SVG, "path");
+  line.setAttribute("d", ICONS[name]);
+  drawing.append(line);
+  return drawing;
+}
+
+function iconButton(documentObject, className, label, action, name) {
+  const element = button(documentObject, `ordax-notes-icon-button ${className}`.trim(), label, action, "");
+  element.append(icon(documentObject, name));
+  return element;
+}
+
+function placeButton(documentObject, className, label, action, name) {
+  const element = button(documentObject, className, label, action);
+  element.prepend(icon(documentObject, name));
+  return element;
+}
+
 function buildShell(documentObject, t) {
   const view = node(documentObject, "div", "ordax-notes-view");
   view.dataset.ordaxNotesView = "";
@@ -101,35 +144,32 @@ function buildShell(documentObject, t) {
   const nav = node(documentObject, "aside", "ordax-notes-nav");
   const searchLabel = node(documentObject, "label", "ordax-notes-search");
   searchLabel.setAttribute("aria-label", t("notes.search.aria"));
-  searchLabel.append(node(documentObject, "span", "ordax-notes-search-icon", "⌕"));
+  searchLabel.append(node(documentObject, "span", "ordax-notes-search-icon"));
+  searchLabel.firstChild.append(icon(documentObject, "search"));
   const search = node(documentObject, "input", "ordax-notes-search-input");
   search.type = "search";
   search.placeholder = t("notes.search.placeholder");
   search.autocomplete = "off";
   search.dataset.notesSearch = "";
   searchLabel.append(search);
-  nav.append(searchLabel);
 
-  const newNote = button(documentObject, "ordax-notes-new", t("notes.action.newNote"), "new-note", `＋  ${t("notes.action.newNote")}`);
+  const newNote = placeButton(documentObject, "ordax-notes-new", t("notes.action.newNote"), "new-note", "plus");
   nav.append(newNote);
 
   const navList = node(documentObject, "div", "ordax-notes-nav-list");
   navList.append(
-    button(documentObject, "ordax-notes-nav-item", t("notes.nav.all"), "view-all", `▱  ${t("notes.nav.all")}`),
-    button(documentObject, "ordax-notes-nav-item", t("notes.nav.favorites"), "view-favorites", `☆  ${t("notes.nav.favorites")}`),
-    button(documentObject, "ordax-notes-nav-item", t("notes.nav.recents"), "view-recent", `◷  ${t("notes.nav.recents")}`),
-    button(documentObject, "ordax-notes-nav-item", t("notes.nav.trash"), "view-trash", `♲  ${t("notes.nav.trash")}`),
+    placeButton(documentObject, "ordax-notes-nav-item", t("notes.nav.all"), "view-all", "note"),
+    placeButton(documentObject, "ordax-notes-nav-item", t("notes.nav.favorites"), "view-favorites", "star"),
+    placeButton(documentObject, "ordax-notes-nav-item", t("notes.nav.recents"), "view-recent", "clock"),
+    placeButton(documentObject, "ordax-notes-nav-item", t("notes.nav.trash"), "view-trash", "trash"),
   );
   nav.append(navList);
 
   const projectsHeader = node(documentObject, "div", "ordax-notes-projects-header");
   projectsHeader.append(node(documentObject, "span", "", t("notes.projects.heading")));
-  projectsHeader.append(button(documentObject, "ordax-notes-project-add", t("notes.projects.new"), "new-project", "＋"));
+  projectsHeader.append(iconButton(documentObject, "", t("notes.projects.new"), "new-project", "plus"));
   nav.append(projectsHeader);
   nav.append(node(documentObject, "div", "ordax-notes-projects"));
-  const device = node(documentObject, "div", "ordax-notes-device", `▱  ${t("notes.device.current")}`);
-  device.dataset.notesDevice = "";
-  nav.append(device);
 
   const list = node(documentObject, "section", "ordax-notes-list-pane");
   const listHeader = node(documentObject, "header", "ordax-notes-list-header");
@@ -147,20 +187,19 @@ function buildShell(documentObject, t) {
     t("notes.action.emptyTrashShort"),
   );
   emptyTrash.hidden = true;
-  const sort = button(documentObject, "ordax-notes-sort", t("notes.action.sort"), "sort", "≡");
+  const sort = iconButton(documentObject, "ordax-notes-sort", t("notes.action.sort"), "sort", "sort");
   listActions.append(emptyTrash, sort);
   listHeader.append(listHeading, listActions);
-  list.append(listHeader, node(documentObject, "div", "ordax-notes-list"));
+  list.append(searchLabel, listHeader, node(documentObject, "div", "ordax-notes-list"));
 
   const editor = node(documentObject, "main", "ordax-notes-editor-pane");
   const top = node(documentObject, "header", "ordax-notes-editor-top");
-  const breadcrumb = node(documentObject, "div", "ordax-notes-breadcrumb", t("notes.breadcrumb", { project: t("notes.home") }));
   const topActions = node(documentObject, "div", "ordax-notes-top-actions");
   topActions.append(
     node(documentObject, "span", "ordax-notes-save-status", t("notes.saved.device")),
-    button(documentObject, "ordax-notes-star", t("notes.favorite.add"), "favorite", "☆"),
-    button(documentObject, "ordax-notes-refs-toggle", t("notes.references.show"), "toggle-references", t("notes.references.title")),
-    button(documentObject, "ordax-notes-more", t("notes.action.more"), "toggle-menu", "•••"),
+    iconButton(documentObject, "ordax-notes-star", t("notes.favorite.add"), "favorite", "star"),
+    iconButton(documentObject, "ordax-notes-refs-toggle", t("notes.references.show"), "toggle-references", "shelf"),
+    iconButton(documentObject, "ordax-notes-more", t("notes.action.more"), "toggle-menu", "more"),
   );
   const menu = node(documentObject, "div", "ordax-notes-menu");
   menu.hidden = true;
@@ -180,7 +219,7 @@ function buildShell(documentObject, t) {
   );
   const trashAction = button(
     documentObject,
-    "ordax-notes-menu-item ordax-notes-trash-action",
+    "ordax-notes-menu-item ordax-notes-trash-note",
     t("notes.action.trash"),
     "trash-note",
     t("notes.action.trashShort"),
@@ -199,8 +238,6 @@ function buildShell(documentObject, t) {
     node(documentObject, "div", "ordax-notes-move-projects"),
   );
   menu.append(importTextAction, duplicateAction, trashAction, permanentDeleteAction, moveSection);
-  top.append(breadcrumb, topActions, menu);
-  editor.append(top);
 
   const toolbar = node(documentObject, "div", "ordax-notes-toolbar");
   const format = node(documentObject, "select", "ordax-notes-format");
@@ -214,22 +251,20 @@ function buildShell(documentObject, t) {
     format,
     button(documentObject, "ordax-notes-tool", t("notes.tool.bold"), "bold", "B"),
     button(documentObject, "ordax-notes-tool ordax-notes-tool-italic", t("notes.tool.italic"), "italic", "I"),
-    node(documentObject, "span", "ordax-notes-tool-separator"),
-    button(documentObject, "ordax-notes-tool", t("notes.tool.checklist"), "add-task", "☑"),
-    button(documentObject, "ordax-notes-tool", t("notes.tool.link"), "insert-link", "↗"),
-    button(documentObject, "ordax-notes-tool", t("notes.tool.image"), "insert-image", "▧"),
-    node(documentObject, "span", "ordax-notes-tool-separator"),
-    button(documentObject, "ordax-notes-tool", t("notes.tool.undo"), "undo", "↶"),
-    node(documentObject, "span", "ordax-notes-tool-separator"),
+    iconButton(documentObject, "ordax-notes-tool", t("notes.tool.checklist"), "add-task", "task"),
+    iconButton(documentObject, "ordax-notes-tool", t("notes.tool.link"), "insert-link", "link"),
+    iconButton(documentObject, "ordax-notes-tool", t("notes.tool.image"), "insert-image", "image"),
+    iconButton(documentObject, "ordax-notes-tool", t("notes.tool.undo"), "undo", "undo"),
     button(
       documentObject,
       "ordax-notes-tool ordax-notes-intelligence-action",
       t("notes.intelligence.summaryAria"),
       "intelligence-summary",
-      `✦  ${t("notes.intelligence.summary")}`,
+      t("notes.intelligence.summary"),
     ),
   );
-  editor.append(toolbar);
+  top.append(toolbar, topActions, menu);
+  editor.append(top);
 
   const paper = node(documentObject, "article", "ordax-notes-paper");
   const empty = node(documentObject, "div", "ordax-notes-empty");
@@ -241,9 +276,6 @@ function buildShell(documentObject, t) {
   const form = node(documentObject, "div", "ordax-notes-document");
   form.dataset.notesDocument = "";
   form.hidden = true;
-  form.append(
-    node(documentObject, "span", "ordax-notes-kicker", t("notes.document.kicker")),
-  );
   const title = node(documentObject, "textarea", "ordax-notes-title");
   title.rows = 1;
   title.maxLength = 1024;
@@ -252,7 +284,12 @@ function buildShell(documentObject, t) {
   title.dataset.notesTitle = "";
   title.setAttribute("aria-label", t("notes.document.titlePlaceholder"));
   form.append(title);
-  form.append(node(documentObject, "div", "ordax-notes-meta"));
+  const facts = node(documentObject, "div", "ordax-notes-facts");
+  const statistics = node(documentObject, "span", "ordax-notes-statistics", t("notes.statistics.empty"));
+  statistics.dataset.notesStatistics = "";
+  statistics.setAttribute("aria-label", t("notes.statistics.aria"));
+  facts.append(node(documentObject, "span", "ordax-notes-meta"), statistics);
+  form.append(facts);
   const body = createNotesRichEditor(documentObject);
   form.append(body);
   const intelligencePanel = node(documentObject, "section", "ordax-notes-intelligence");
@@ -276,13 +313,6 @@ function buildShell(documentObject, t) {
   form.append(tasksSection);
   paper.append(empty, form);
   editor.append(paper);
-  const editorFooter = node(documentObject, "footer", "ordax-notes-editor-footer");
-  const offlineStatus = node(documentObject, "span", "ordax-notes-offline-status", t("notes.offline.available"));
-  const statistics = node(documentObject, "span", "ordax-notes-statistics", t("notes.statistics.empty"));
-  statistics.dataset.notesStatistics = "";
-  statistics.setAttribute("aria-label", t("notes.statistics.aria"));
-  editorFooter.append(offlineStatus, statistics);
-  editor.append(editorFooter);
 
   const refs = node(documentObject, "aside", "ordax-notes-references");
   refs.dataset.notesReferences = "";
@@ -292,13 +322,13 @@ function buildShell(documentObject, t) {
     button(documentObject, "ordax-notes-refs-close", t("notes.references.collapse"), "toggle-references", "×"),
   );
   refs.append(refsHeader, node(documentObject, "div", "ordax-notes-refs-content"));
-  const addRef = button(documentObject, "ordax-notes-add-reference", t("notes.references.add"), "add-reference", `＋  ${t("notes.references.add")}`);
+  const addRef = button(documentObject, "ordax-notes-add-reference", t("notes.references.add"), "add-reference", t("notes.references.add"));
   const refChoices = node(documentObject, "div", "ordax-notes-reference-choices");
   refChoices.dataset.notesReferenceChoices = "";
   refChoices.hidden = true;
   refChoices.append(
-    button(documentObject, "ordax-notes-reference-choice", t("notes.references.link"), "add-link-reference", `◎  ${t("notes.references.link")}`),
-    button(documentObject, "ordax-notes-reference-choice", t("notes.references.file"), "add-file-reference", `▱  ${t("notes.references.file")}`),
+    button(documentObject, "ordax-notes-reference-choice", t("notes.references.link"), "add-link-reference", t("notes.references.link")),
+    button(documentObject, "ordax-notes-reference-choice", t("notes.references.file"), "add-file-reference", t("notes.references.file")),
   );
   const filePicker = node(documentObject, "section", "ordax-notes-file-picker");
   filePicker.dataset.notesFilePicker = "";
@@ -367,7 +397,7 @@ export function mountNotesWorkspaceControls(
   let state = runtime.getSnapshot();
   let mode = "project";
   let query = "";
-  let referencesOpen = true;
+  let referencesOpen = false;
   let newestFirst = true;
   let projectMenuId = null;
   let referenceChooserOpen = false;
@@ -389,7 +419,7 @@ export function mountNotesWorkspaceControls(
   const persistenceStatusText = ({ editorPending = false, sessionSaved = true } = {}) => {
     if (editorPending || state.persistence.pending) return t("notes.editor.saving");
     if (!state.persistence.ok) return t("notes.persistence.failed");
-    if (state.persistence.scope === "device") return `✓  ${t("notes.saved.device")}`;
+    if (state.persistence.scope === "device") return t("notes.saved.device");
     return sessionSaved ? t("notes.persistence.savedSession") : t("notes.persistence.sessionOnly");
   };
 
@@ -483,7 +513,7 @@ export function mountNotesWorkspaceControls(
       projectButton.dataset.projectId = project.id;
       projectButton.dataset.active = row.dataset.active;
       projectButton.append(
-        node(documentObject, "span", "ordax-notes-project-icon", "□"),
+        icon(documentObject, "folder"),
         node(documentObject, "span", "ordax-notes-project-name", project.name),
       );
 
@@ -557,14 +587,14 @@ export function mountNotesWorkspaceControls(
       const row = button(documentObject, "ordax-notes-row", t("notes.note.open", { title: note.title || t("notes.note.untitledLower") }), "select-note", "");
       row.dataset.noteId = note.id;
       row.dataset.active = String(note.id === state.document.selectedNoteId);
-      const icon = node(documentObject, "span", "ordax-notes-row-icon", note.favorite ? "★" : "▤");
       const copy = node(documentObject, "span", "ordax-notes-row-copy");
       copy.append(
         node(documentObject, "strong", "", note.title || t("notes.note.untitled")),
         node(documentObject, "small", "", firstNotesBodyLine(note.body, t("notes.note.emptyBody"))),
       );
       const time = node(documentObject, "time", "ordax-notes-row-time", formatNotesRelativeTime(note.updatedAt, Date.now(), { locale: localization.getLocale(), nowLabel: t("notes.time.now"), yesterdayLabel: t("notes.time.yesterday") }));
-      row.append(icon, copy, time);
+      row.append(copy, time);
+      if (note.favorite) row.append(icon(documentObject, "star"));
       list.append(row);
     }
     if (items.length === 0) {
@@ -797,7 +827,7 @@ export function mountNotesWorkspaceControls(
         row.dataset.kind = entry.kind;
         row.dataset.selected = String(entry.kind === "file" && pickerState.selectedPath === fullPath);
         row.append(
-          node(documentObject, "span", "ordax-notes-file-picker-icon", entry.kind === "directory" ? "□" : "▱"),
+          icon(documentObject, entry.kind === "directory" ? "folder" : "note"),
           node(documentObject, "span", "ordax-notes-file-picker-name", entry.name),
           node(documentObject, "small", "ordax-notes-file-picker-kind", t(entry.kind === "directory" ? "notes.filePicker.kind.directory" : "notes.filePicker.kind.file")),
         );
@@ -850,7 +880,7 @@ export function mountNotesWorkspaceControls(
 
     for (const reference of links) {
       const card = node(documentObject, "article", "ordax-notes-ref-card");
-      const leading = node(documentObject, "span", "ordax-notes-ref-icon", "◎");
+      const leading = icon(documentObject, "link");
       const copy = node(documentObject, "span", "ordax-notes-ref-copy");
       copy.append(
         node(documentObject, "strong", "", reference.title),
@@ -887,7 +917,7 @@ export function mountNotesWorkspaceControls(
         const remove = button(documentObject, "ordax-notes-ref-remove", t("notes.references.remove"), "remove-reference", "×");
         remove.dataset.referenceId = reference.id;
         remove.disabled = readOnly;
-        card.append(node(documentObject, "span", "ordax-notes-ref-icon", "▱"), copy, remove);
+        card.append(icon(documentObject, "note"), copy, remove);
         refs.append(card);
       }
     }
@@ -1050,6 +1080,7 @@ export function mountNotesWorkspaceControls(
     const note = currentNote();
     const empty = view.querySelector("[data-notes-empty]");
     const documentView = view.querySelector("[data-notes-document]");
+    view.querySelector(".ordax-notes-editor-top").hidden = !note;
     const editControls = view.querySelectorAll(".ordax-notes-toolbar button, .ordax-notes-format, .ordax-notes-star");
     for (const control of editControls) control.disabled = !note || note.deletedAt !== null;
     const intelligenceAction = view.querySelector('[data-notes-action="intelligence-summary"]');
@@ -1057,8 +1088,9 @@ export function mountNotesWorkspaceControls(
       const ready = intelligenceSnapshot?.state === "ready";
       intelligenceAction.disabled = !note || note.deletedAt !== null || !ready || intelligencePending;
       intelligenceAction.textContent = intelligencePending && intelligenceNoteId === note?.id
-        ? `✦  ${t("notes.intelligence.summarizing")}`
-        : `✦  ${t("notes.intelligence.summary")}`;
+        ? t("notes.intelligence.summarizing")
+        : t("notes.intelligence.summary");
+      intelligenceAction.hidden = !ready;
       intelligenceAction.title = ready
         ? t("notes.intelligence.readyTitle")
         : t("notes.intelligence.unavailableTitle");
@@ -1071,7 +1103,6 @@ export function mountNotesWorkspaceControls(
       imagePreviewCache.releaseExcept(new Set());
       empty.hidden = false;
       documentView.hidden = true;
-      view.querySelector(".ordax-notes-breadcrumb").textContent = t("notes.breadcrumb", { project: modeLabel() });
       view.querySelector(".ordax-notes-save-status").textContent = persistenceStatusText({ sessionSaved: false });
       view.querySelector(".ordax-notes-references").hidden = true;
       const intelligencePanel = view.querySelector("[data-notes-intelligence]");
@@ -1084,7 +1115,6 @@ export function mountNotesWorkspaceControls(
     documentView.hidden = false;
     const project = state.document.projects.find((candidate) => candidate.id === note.projectId);
     const readOnly = note.deletedAt !== null;
-    view.querySelector(".ordax-notes-breadcrumb").textContent = t("notes.breadcrumb", { project: project?.name ?? t("notes.home") });
     documentView.dataset.deleted = String(readOnly);
     const active = documentObject.activeElement;
     const title = view.querySelector("[data-notes-title]");
@@ -1109,11 +1139,11 @@ export function mountNotesWorkspaceControls(
       ? t("notes.meta.trash", { project: project?.name ?? t("notes.home") })
       : t("notes.meta.local", { project: project?.name ?? t("notes.home") });
     const star = view.querySelector(".ordax-notes-star");
-    star.textContent = note.favorite ? "★" : "☆";
+    star.dataset.active = String(note.favorite);
     star.setAttribute("aria-label", note.favorite ? t("notes.favorite.remove") : t("notes.favorite.add"));
     const importTextAction = view.querySelector(".ordax-notes-import-text");
     const duplicateAction = view.querySelector(".ordax-notes-duplicate");
-    const menuAction = view.querySelector(".ordax-notes-trash-action");
+    const menuAction = view.querySelector(".ordax-notes-trash-note");
     const permanentDeleteAction = view.querySelector(".ordax-notes-delete-forever");
     importTextAction.disabled = fileImporter === null
       || importPending
@@ -1157,13 +1187,6 @@ export function mountNotesWorkspaceControls(
     saved.textContent = readOnly
       ? t("notes.persistence.trashRestoreToEdit")
       : persistenceStatusText({ editorPending: editorSave.isPending(note.id) });
-    view.querySelector(".ordax-notes-offline-status").textContent = readOnly
-      ? t("notes.persistence.readOnly")
-      : state.persistence.scope === "device"
-        ? t("notes.persistence.offline")
-        : t("notes.persistence.sessionOnly");
-    view.querySelector(".ordax-notes-device").textContent =
-      state.persistence.scope === "device" ? t("notes.persistence.device") : t("notes.persistence.sessionDevice");
     syncEditorStatistics(view, note, body.innerText ?? body.textContent ?? note.body);
   };
 
@@ -1369,7 +1392,7 @@ export function mountNotesWorkspaceControls(
     }
     if (action === "sort") {
       newestFirst = !newestFirst;
-      actionNode.textContent = newestFirst ? "≡" : "≣";
+      actionNode.dataset.reversed = String(!newestFirst);
       actionNode.title = newestFirst ? t("notes.action.sortNewest") : t("notes.action.sortOldest");
       renderList(mountedSlot.querySelector("[data-ordax-notes-view]"));
       return;

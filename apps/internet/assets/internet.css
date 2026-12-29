@@ -1,6 +1,6 @@
 .ordax-app-extension[data-app-extension="internet-browser"] {
   grid-column: 1 / -1;
-  min-height: min(690px, calc(100vh - 180px));
+  height: 100%;
   padding: 0;
   overflow: hidden;
 }
@@ -11,313 +11,325 @@
   display: none;
 }
 
+/* Tabs on top, one bar below them, and the page with all the rest. The shelf and
+   the project panel open beside the page only when asked for. Colors, corners and
+   the field come from the system; nothing here names a color of its own. */
 .ordax-internet-view {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  min-height: 620px;
-  display: grid;
-  grid-template-rows: 52px minmax(0, 1fr);
-  background:
-    radial-gradient(circle at 82% 10%, color-mix(in srgb, var(--ordax-accent) 7%, transparent), transparent 30%),
-    var(--ordax-app-bg);
+  min-height: 0;
+  color: var(--ordax-text);
+  font-size: .875rem;
+}
+
+.ordax-internet-view [hidden] { display: none !important; }
+
+.ordax-internet-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ordax-internet-strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .25rem;
+  padding: .375rem .75rem 0;
+}
+
+.ordax-internet-tabs {
+  display: flex;
+  min-width: 0;
+  gap: .25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ordax-internet-tab {
+  display: flex;
+  flex: 0 1 13rem;
+  min-width: 5.5rem;
+  align-items: center;
+  border-radius: var(--ordax-radius-md);
+  color: var(--ordax-muted);
+}
+
+.ordax-internet-tab:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+
+.ordax-internet-tab[data-selected="true"] {
+  background: color-mix(in srgb, var(--ordax-text) 13%, transparent);
   color: var(--ordax-text);
 }
 
-.ordax-internet-toolbar {
-  display: grid;
-  grid-template-columns: 36px 36px 36px minmax(220px, 1fr) 36px 36px 36px;
+.ordax-internet-tab-activate {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 2.25rem;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--ordax-border-soft);
-  background: color-mix(in srgb, var(--ordax-panel) 88%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.ordax-internet-icon-button,
-.ordax-internet-panel-close {
-  width: 34px;
-  height: 34px;
+  gap: .5rem;
+  padding: 0 .25rem 0 .75rem;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
+  background: none;
   color: inherit;
   font: inherit;
-  font-size: 18px;
+  text-align: start;
   cursor: pointer;
 }
 
-.ordax-internet-icon-button:hover:not(:disabled),
-.ordax-internet-panel-close:hover:not(:disabled) {
-  background: color-mix(in srgb, currentColor 7%, transparent);
-}
+.ordax-internet-tab-activate .ordax-internet-icon { width: 1rem; height: 1rem; }
+.ordax-internet-loading { animation: ordax-internet-wait 1s ease-in-out infinite alternate; }
+@keyframes ordax-internet-wait { to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ordax-internet-loading { animation: none; } }
+.ordax-internet-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.ordax-internet-icon-button:disabled { opacity: .32; cursor: default; }
-
-.ordax-internet-address-form {
-  height: 36px;
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-items: center;
-  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  border-radius: 9px;
-  background: var(--ordax-subtle-bg);
-  overflow: hidden;
-}
-
-.ordax-internet-site-control {
-  text-align: center;
-  color: var(--ordax-muted);
-  font-size: 12px;
-}
-
-.ordax-internet-address {
-  min-width: 0;
+.ordax-internet-tab-close {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  margin-inline-end: .25rem;
+  padding: 0;
   border: 0;
-  outline: none;
-  background: transparent;
+  border-radius: 50%;
+  background: none;
   color: inherit;
   font: inherit;
-  font-size: 13px;
-  padding: 0 10px 0 0;
+  cursor: pointer;
 }
 
-.ordax-internet-address-form:focus-within {
-  border-color: var(--ordax-focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ordax-focus) 32%, transparent);
+.ordax-internet-tab-close:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.ordax-internet-tab-placeholder { padding: .625rem .5rem; color: var(--ordax-muted); }
+
+.ordax-internet-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .25rem;
+  padding: .375rem .75rem .5rem;
 }
 
-.ordax-internet-body {
-  min-height: 0;
+.ordax-internet-icon-button {
   display: grid;
-  grid-template-columns: 190px minmax(320px, 1fr) 265px;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.ordax-internet-body.project-collapsed { grid-template-columns: 190px minmax(320px, 1fr); }
+.ordax-internet-icon-button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 11%, transparent); }
+.ordax-internet-icon-button:disabled { opacity: .38; cursor: default; }
+.ordax-internet-icon-button[aria-expanded="true"] { background: var(--ordax-selected-bg); color: var(--ordax-accent); }
 
-.ordax-internet-sidebar,
-.ordax-internet-project-panel {
-  min-height: 0;
-  background: color-mix(in srgb, var(--ordax-panel) 82%, var(--ordax-app-bg));
+.ordax-internet-address-form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
+  align-items: center;
+  gap: .625rem;
+  padding: 0 .25rem 0 .875rem;
+  border-radius: 1.75rem;
+  background: var(--ordax-field, var(--ordax-subtle-bg));
+  color: var(--ordax-field-text, var(--ordax-text));
+  --ordax-placeholder: var(--ordax-field-muted, var(--ordax-muted));
+}
+
+.ordax-internet-address-form:focus-within { box-shadow: 0 0 0 3px var(--ordax-accent); }
+.ordax-internet-address-form > .ordax-internet-icon { width: 1.125rem; height: 1.125rem; opacity: .7; }
+.ordax-internet-address-form .ordax-internet-icon-button { width: 2.125rem; height: 2.125rem; }
+.ordax-internet-address-form [aria-pressed="true"] .ordax-internet-icon { fill: currentColor; }
+
+.ordax-internet-address {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .9375rem;
+}
+
+.ordax-internet-view[data-blank] .ordax-internet-toolbar .ordax-internet-address-form { visibility: hidden; }
+
+.ordax-internet-body { display: flex; flex: 1; min-height: 0; }
+.ordax-internet-center { position: relative; flex: 1; min-width: 0; }
+.ordax-internet-viewport { height: 100%; overflow: auto; }
+
+.ordax-internet-home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.ordax-internet-home-mark {
+  width: 5rem;
+  height: 5rem;
+  border: 3px solid var(--ordax-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 28px color-mix(in srgb, var(--ordax-accent) 45%, transparent), inset 0 0 20px color-mix(in srgb, var(--ordax-accent) 28%, transparent);
+}
+
+.ordax-internet-home h2 { margin: 1.25rem 0 1rem; font-size: 2rem; font-weight: 600; letter-spacing: -.02em; }
+
+.ordax-internet-home .ordax-internet-address-form {
+  flex: none;
+  width: min(100%, 40rem);
+  height: 3.5rem;
+  padding: 0 1.25rem;
+  box-shadow: 0 12px 40px var(--ordax-field-glow, transparent);
+  text-align: start;
+}
+
+.ordax-internet-home .ordax-internet-address-form:focus-within { box-shadow: 0 0 0 3px var(--ordax-accent), 0 12px 40px var(--ordax-field-glow, transparent); }
+.ordax-internet-home .ordax-internet-address { font-size: 1.0625rem; }
+
+.ordax-internet-sites { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 44rem; margin-top: 1.75rem; }
+
+.ordax-internet-site {
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  width: 6.75rem;
+  padding: .75rem .25rem;
+  border: 0;
+  border-radius: var(--ordax-radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ordax-internet-site:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ordax-internet-site > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ordax-internet-site-letter {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--ordax-subtle-bg);
+  color: var(--ordax-accent);
+  font-size: 1.375rem;
+  font-weight: 600;
 }
 
 .ordax-internet-sidebar {
-  border-right: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-  padding: 14px 12px 12px;
   display: flex;
+  flex: 0 0 17rem;
   flex-direction: column;
-  gap: 8px;
+  gap: .25rem;
+  padding: .25rem 1rem 1rem;
+  overflow: auto;
 }
 
-.ordax-internet-workspace,
-.ordax-internet-new-tab,
-.ordax-internet-collection-row {
-  width: 100%;
+.ordax-internet-tab-search {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+  padding: 0 .75rem;
+  border-radius: 1.5rem;
+  background: var(--ordax-subtle-bg);
+  color: var(--ordax-muted);
+}
+
+.ordax-internet-tab-search:focus-within { box-shadow: 0 0 0 2px var(--ordax-focus); }
+.ordax-internet-tab-search .ordax-internet-icon { width: 1rem; height: 1rem; }
+
+.ordax-internet-tab-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 2.5rem;
   border: 0;
-  background: transparent;
+  outline: 0;
+  background: none;
+  color: var(--ordax-text);
+  font: inherit;
+}
+
+.ordax-internet-collection-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding: 0 .75rem;
+  border: 0;
+  border-radius: var(--ordax-radius-md);
+  background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
-}
-
-.ordax-internet-workspace {
-  display: grid;
-  grid-template-columns: 24px 1fr auto;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 4px;
-  opacity: 1;
-}
-
-.ordax-internet-workspace-mark {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--ordax-accent);
-  border-radius: 50%;
-}
-
-.ordax-internet-new-tab {
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-  border-radius: 8px;
+  text-align: start;
   cursor: pointer;
 }
 
-.ordax-internet-new-tab:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.ordax-internet-collection-row:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ordax-internet-collection-row[aria-expanded="true"] { color: var(--ordax-accent); }
+.ordax-internet-collection-row:disabled { opacity: .5; cursor: default; }
 
-.ordax-internet-tab-search {
-  min-height: 32px;
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: center;
-  gap: 4px;
-  padding: 0 7px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  color: inherit;
-  font-size: 12px;
-}
+.ordax-internet-provider { display: grid; gap: .375rem; margin-top: auto; padding: 1rem .75rem 0; color: var(--ordax-muted); }
 
-.ordax-internet-tab-search:focus-within {
-  border-color: var(--ordax-focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ordax-focus) 32%, transparent);
-  background: var(--ordax-subtle-bg);
-}
-
-.ordax-internet-tab-search-icon {
-  color: var(--ordax-muted);
-  text-align: center;
-}
-
-.ordax-internet-tab-search-input {
-  min-width: 0;
-  width: 100%;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: inherit;
+.ordax-internet-search-provider {
+  height: 2.5rem;
+  padding: 0 .75rem;
+  border: 1px solid var(--ordax-border);
+  border-radius: var(--ordax-radius-md);
+  background: var(--ordax-panel);
+  color: var(--ordax-text);
   font: inherit;
-  font-size: 12px;
-  padding: 6px 0;
 }
 
-.ordax-internet-tab-search-input::placeholder { color: var(--ordax-muted); opacity: 1; }
-.ordax-internet-tab-search-input::-webkit-search-cancel-button { cursor: pointer; }
+.ordax-internet-find-bar,
+.ordax-internet-downloads-panel {
+  flex: none;
+  margin: 0 .75rem .5rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--ordax-border);
+  border-radius: var(--ordax-radius-lg);
+  background: var(--ordax-panel);
+}
+
+.ordax-internet-find-bar { display: flex; align-items: center; gap: .5rem; }
+.ordax-internet-find-bar button { min-width: 2.25rem; min-height: 2.25rem; border: 0; border-radius: var(--ordax-radius-md); background: var(--ordax-subtle-bg); color: inherit; font: inherit; cursor: pointer; }
+.ordax-internet-find-input { flex: 0 1 18rem; min-width: 0; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--ordax-border); border-radius: var(--ordax-radius-md); background: none; color: inherit; font: inherit; }
+.ordax-internet-find-status { flex: 1; color: var(--ordax-muted); }
+.ordax-internet-downloads-panel { max-height: 40%; overflow: auto; }
+.ordax-internet-downloads-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+
+@media (max-width: 760px) {
+  .ordax-internet-sidebar { flex-basis: 100%; }
+  .ordax-internet-view:has(.ordax-internet-sidebar:not([hidden])) .ordax-internet-center { display: none; }
+}
 
 .ordax-internet-section-label {
   display: block;
   margin: 7px 0 4px;
-  font-size: 10px;
+  font-size: .8125rem;
   font-weight: 700;
   letter-spacing: .08em;
   color: var(--ordax-muted);
 }
-
-.ordax-internet-tabs { display: grid; gap: 3px; }
-
-.ordax-internet-tab {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  border-radius: 7px;
-  background: transparent;
-}
-
-.ordax-internet-tab[data-selected="true"] {
-  background: var(--ordax-selected-bg);
-  box-shadow: inset 3px 0 var(--ordax-accent);
-}
-
-.ordax-internet-tab:hover:not([data-selected="true"]) { background: color-mix(in srgb, currentColor 5%, transparent); }
-
-.ordax-internet-tab-activate {
-  min-width: 0;
-  min-height: 38px;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  padding: 8px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ordax-internet-tab-icon { color: var(--ordax-muted); }
-.ordax-internet-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-
-.ordax-internet-tab-close {
-  width: 30px;
-  height: 30px;
-  margin-right: 4px;
-  padding: 0;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--ordax-muted);
-  font: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.ordax-internet-tab-close:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; }
-.ordax-internet-tab-placeholder { padding: 10px 8px; font-size: 12px; color: var(--ordax-muted); }
-
-.ordax-internet-collections {
-  margin-top: 7px;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-}
-
-.ordax-internet-collection-row {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 6px;
-  padding: 8px 6px;
-  opacity: .74;
-}
-
-.ordax-internet-sidebar-footer {
-  margin-top: auto;
-  display: grid;
-  gap: 12px;
-  padding: 12px 5px 4px;
-  font-size: 11px;
-  color: var(--ordax-muted);
-}
-
-.ordax-internet-center {
-  min-width: 0;
-  min-height: 0;
-  position: relative;
-  background: var(--ordax-app-bg);
-  overflow: hidden;
-}
-
-.ordax-internet-viewport {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--ordax-app-bg);
-}
-
-.ordax-internet-home {
-  width: min(680px, calc(100% - 64px));
-  margin: clamp(56px, 10vh, 110px) auto 0;
-  text-align: center;
-}
-
-.ordax-internet-home[hidden] { display: none; }
-.ordax-internet-home-mark { display: inline-grid; place-items: center; color: var(--ordax-accent); font-size: 34px; }
-.ordax-internet-home h2 { margin: 8px 0 5px; font-size: clamp(28px, 4vw, 44px); letter-spacing: -.04em; }
-.ordax-internet-home > p { margin: 0 auto; max-width: 540px; color: var(--ordax-muted); font-size: 14px; line-height: 1.5; }
-.ordax-internet-home-hint { display: block; margin-top: 22px; font-size: 12px; color: var(--ordax-muted); }
-
-.ordax-internet-home-links {
-  margin-top: 34px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-  text-align: left;
-}
-
-.ordax-internet-home-link {
-  min-height: 78px;
-  padding: 14px;
-  border: 1px solid var(--ordax-border-soft);
-  border-radius: var(--ordax-radius-md);
-  background: color-mix(in srgb, var(--ordax-panel) 58%, transparent);
-  box-shadow: var(--ordax-shadow-soft);
-}
-
-.ordax-internet-home-link span { display: block; font-size: 9px; letter-spacing: .08em; color: var(--ordax-muted); margin-bottom: 8px; }
-.ordax-internet-home-link strong { font-size: 12px; }
 
 .ordax-internet-unavailable {
   max-width: 520px;
@@ -327,10 +339,12 @@
   border-radius: 9px;
   background: var(--ordax-subtle-bg);
   text-align: left;
-  font-size: 12px;
+  font-size: .8125rem;
 }
+
 .ordax-internet-unavailable strong,
 .ordax-internet-unavailable span { display: block; }
+
 .ordax-internet-unavailable span { margin-top: 4px; color: var(--ordax-muted); line-height: 1.4; }
 
 .ordax-internet-message {
@@ -344,14 +358,13 @@
   border-radius: 8px;
   background: var(--ordax-surface-strong);
   box-shadow: var(--ordax-shadow-soft);
-  font-size: 11px;
+  font-size: .8125rem;
 }
 
 .ordax-internet-project-panel {
-  border-left: 1px solid var(--ordax-border-soft);
-  padding: 13px 14px;
+  flex: 0 0 19rem;
+  padding: .25rem 1rem 1rem;
   overflow: auto;
-  background: color-mix(in srgb, var(--ordax-panel) 84%, transparent);
 }
 
 .ordax-internet-project-header {
@@ -361,12 +374,17 @@
   padding-bottom: 8px;
   border-bottom: 1px solid color-mix(in srgb, currentColor 11%, transparent);
 }
+
 .ordax-internet-project-header h2 { margin: 0; font-size: 17px; }
+
 .ordax-internet-project-context-name { display: block; margin-top: 6px; font-size: 13px; }
-.ordax-internet-project-intro p { margin: 7px 0 14px; font-size: 12px; line-height: 1.4; color: var(--ordax-muted); }
+
+.ordax-internet-project-intro p { margin: 7px 0 14px; font-size: .8125rem; line-height: 1.4; color: var(--ordax-muted); }
+
 .ordax-internet-project-section { padding: 10px 0 13px; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+
 .ordax-internet-project-section h3,
-.ordax-internet-assistance h3 { margin: 0 0 9px; font-size: 12px; }
+.ordax-internet-assistance h3 { margin: 0 0 9px; font-size: .8125rem; }
 
 .ordax-internet-project-options { display: grid; }
 
@@ -381,11 +399,15 @@
   border-radius: 8px;
   background: var(--ordax-subtle-bg);
 }
+
 .ordax-internet-page-copy { min-width: 0; }
+
 .ordax-internet-page-copy strong,
 .ordax-internet-page-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ordax-internet-page-copy strong { font-size: 11px; }
-.ordax-internet-page-copy small { margin-top: 3px; font-size: 9px; color: var(--ordax-muted); }
+
+.ordax-internet-page-copy strong { font-size: .8125rem; }
+
+.ordax-internet-page-copy small { margin-top: 3px; font-size: .8125rem; color: var(--ordax-muted); }
 
 .ordax-internet-save-button {
   width: 100%;
@@ -396,9 +418,10 @@
   background: var(--ordax-button-bg);
   color: var(--ordax-button-text);
   font: inherit;
-  font-size: 11px;
+  font-size: .8125rem;
   font-weight: var(--ordax-control-weight);
 }
+
 .ordax-internet-save-button:disabled { opacity: .52; }
 
 .ordax-internet-reference-state {
@@ -408,7 +431,7 @@
   gap: 8px;
   margin-top: 7px;
   color: var(--ordax-muted);
-  font-size: 9px;
+  font-size: .8125rem;
 }
 
 .ordax-internet-reference-state[hidden] {
@@ -422,7 +445,7 @@
   color: var(--ordax-danger);
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
+  font-size: .8125rem;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -437,18 +460,21 @@
   background: var(--ordax-subtle-bg);
   color: inherit;
   font: inherit;
-  font-size: 11px;
+  font-size: .8125rem;
 }
+
 .ordax-internet-note:disabled {
   opacity: .58;
   resize: none;
 }
+
 .ordax-internet-note:focus {
   border-color: color-mix(in srgb, var(--ordax-accent) 68%, transparent);
   outline: 2px solid color-mix(in srgb, var(--ordax-accent) 16%, transparent);
   outline-offset: 1px;
 }
-.ordax-internet-project-pending { display: block; margin-top: 6px; font-size: 9px; color: var(--ordax-muted); }
+
+.ordax-internet-project-pending { display: block; margin-top: 6px; font-size: .8125rem; color: var(--ordax-muted); }
 
 .ordax-internet-material-row {
   display: grid;
@@ -458,9 +484,11 @@
   padding: 9px 7px;
   border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
   border-bottom: 0;
-  font-size: 10px;
+  font-size: .8125rem;
 }
+
 .ordax-internet-material-row:first-of-type { border-radius: 8px 8px 0 0; }
+
 .ordax-internet-material-row:last-child { border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 0 0 8px 8px; }
 
 .ordax-internet-project-option {
@@ -478,6 +506,7 @@
 }
 
 .ordax-internet-assistance { padding-top: 13px; }
+
 .ordax-internet-ask-button {
   width: 100%;
   padding: 9px;
@@ -486,36 +515,16 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 10px;
+  font-size: .8125rem;
   text-align: left;
 }
-.ordax-internet-assistance > span { display: block; margin-top: 7px; font-size: 9px; line-height: 1.35; color: var(--ordax-muted); }
+
+.ordax-internet-assistance > span { display: block; margin-top: 7px; font-size: .8125rem; line-height: 1.35; color: var(--ordax-muted); }
 
 .ordax-internet-view button:focus-visible,
 .ordax-internet-project-panel button:focus-visible {
   outline: 3px solid var(--ordax-focus);
   outline-offset: 2px;
-}
-
-@media (max-width: 1020px) {
-  .ordax-internet-body { grid-template-columns: 165px minmax(300px, 1fr); }
-  .ordax-internet-project-panel { display: none; }
-  .ordax-internet-toolbar [data-browser-action="more"] { display: none; }
-}
-
-@media (max-width: 760px) {
-  .ordax-internet-body { grid-template-columns: 1fr; }
-  .ordax-internet-sidebar { display: none; }
-  .ordax-internet-toolbar { grid-template-columns: 32px 32px 32px minmax(140px, 1fr); }
-  .ordax-internet-toolbar [data-browser-action="bookmark"],
-  .ordax-internet-toolbar [data-browser-action="downloads"] { display: none; }
-  .ordax-internet-home-links { grid-template-columns: 1fr; }
-}
-
-
-.ordax-internet-collection-row[data-browser-favorites-toggle]:not(:disabled) {
-  opacity: 1;
-  cursor: pointer;
 }
 
 .ordax-internet-favorites-list {
@@ -573,95 +582,6 @@
   color: inherit;
 }
 
-.ordax-internet-history {
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-}
-
-.ordax-internet-history-list {
-  display: grid;
-  gap: 4px;
-  max-height: 290px;
-  overflow: auto;
-  padding: 2px 0 5px;
-}
-
-.ordax-internet-history-list[hidden] {
-  display: none;
-}
-
-.ordax-internet-history-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 6px 6px;
-  color: var(--ordax-muted);
-  font-size: 9px;
-}
-
-.ordax-internet-history-clear {
-  border: 0;
-  padding: 3px 0;
-  background: transparent;
-  color: var(--ordax-danger);
-  font: inherit;
-  font-size: 9px;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.ordax-internet-history-clear:disabled {
-  opacity: .45;
-  cursor: default;
-}
-
-.ordax-internet-history-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
-  align-items: center;
-  gap: 3px;
-}
-
-.ordax-internet-history-open {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  padding: 7px 6px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.ordax-internet-history-open:hover,
-.ordax-internet-history-open:focus-visible {
-  background: color-mix(in srgb, currentColor 6%, transparent);
-}
-
-.ordax-internet-history-remove {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ordax-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.ordax-internet-history-remove:hover,
-.ordax-internet-history-remove:focus-visible {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  color: inherit;
-}
-
 /* Opt-in webpage selection stays inside the existing project-context panel. */
 .ordax-internet-selected-preview,
 .ordax-internet-assistance-question,
@@ -679,24 +599,17 @@
   font: inherit;
   overflow-wrap: anywhere;
 }
+
 .ordax-internet-assistance-answer {
   white-space: pre-wrap;
   max-height: 260px;
   overflow: auto;
 }
+
 .ordax-internet-assistance [hidden] { display: none !important; }
+
 .ordax-internet-assistance-clear { margin-inline-start: 8px; }
 
-/* Native WebKit find UI: one shared Surface component, no page DOM injection. */
-.ordax-internet-find-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border-block-end: 1px solid var(--ordax-border, rgba(130,144,170,.35));
-  min-width: 0;
-}
-.ordax-internet-find-bar[hidden] { display: none !important; }
 .ordax-internet-find-input {
   flex: 1 1 auto;
   min-width: 0;
@@ -708,42 +621,21 @@
   border-radius: 8px;
   font: inherit;
 }
+
 .ordax-internet-find-status { font-size: .8rem; flex: 1 1 auto; }
-.ordax-internet-find-bar button { flex: 0 0 auto; min-width: 32px; }
 
-/* Per-profile search provider picker, sharing the existing toolbar tokens. */
-.ordax-internet-search-provider {
-  min-width: 0;
-  max-width: 142px;
-  flex: 0 1 142px;
-  border: 1px solid var(--ordax-border, rgba(130,144,170,.35));
-  border-radius: 8px;
-  background: var(--ordax-panel, transparent);
-  color: inherit;
-  font: inherit;
-  padding: 8px 5px;
-}
-.ordax-internet-search-provider:disabled { opacity: .6; }
-@container (max-width: 520px) {
-  .ordax-internet-search-provider { flex-basis: 104px; max-width: 104px; }
-}
-
-/* Native user-approved downloads; browser pages never select destination paths. */
-.ordax-internet-downloads-panel {
-  padding: 12px;
-  border-block-end: 1px solid var(--ordax-border, rgba(130,144,170,.35));
-  max-height: 290px;
-  overflow: auto;
-}
-.ordax-internet-downloads-panel[hidden] { display: none !important; }
-.ordax-internet-downloads-panel h3 { margin: 0 0 8px; font-size: .95rem; }
 .ordax-internet-download-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+
 .ordax-internet-download-row + .ordax-internet-download-row {
   border-block-start: 1px solid var(--ordax-border, rgba(130,144,170,.35));
 }
+
 .ordax-internet-download-info { min-width: 0; flex: 1 1 auto; display: grid; gap: 3px; }
+
 .ordax-internet-download-info strong { overflow-wrap: anywhere; font-weight: 600; }
+
 .ordax-internet-download-info span { color: var(--ordax-muted, #777); font-size: .84rem; }
+
 .ordax-internet-download-row button {
   flex: 0 0 auto;
   border: 1px solid var(--ordax-border, rgba(130,144,170,.35));
@@ -752,7 +644,4 @@
   border-radius: 8px;
   padding: 7px 9px;
   cursor: pointer;
-}
-@media (max-width: 620px) {
-  .ordax-internet-download-row { flex-wrap: wrap; }
 }
